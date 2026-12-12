@@ -13,6 +13,7 @@ entity "projet" as Projet {
   description : TEXT
   lien_demonstration : TEXT
   statut_depot : TEXT <<NOT NULL>>
+  est_publie : BOOLEAN <<NOT NULL, DEFAULT FALSE>>
   lien_depot : TEXT
 }
 

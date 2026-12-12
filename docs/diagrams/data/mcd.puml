@@ -5,6 +5,7 @@ title Modèle conceptuel de données — Fidel Portfolio
 hide methods
 hide stereotypes
 skinparam linetype ortho
+skinparam ranksep 85
 skinparam shadowing false
 
 entity "Profil" as Profil {
@@ -22,6 +23,7 @@ entity "Projet" as Projet {
   description
   lien_demonstration
   statut_depot
+  est_publie
   lien_depot
 }
 
@@ -44,8 +46,8 @@ entity "Ressource_visuelle" as RessourceVisuelle {
 
 Categorie "0,n" -- "1,n" Projet : Classer
 
-Projet "0,n" -- "0,n" Technologie : Utiliser
+Projet "0,n" -- "0,n  " Technologie : Utiliser
 
-Projet "0,n" -- "1,1" RessourceVisuelle : Illustrer
+Projet "0,n  " -- "1,1" RessourceVisuelle : Illustrer
 
 @enduml

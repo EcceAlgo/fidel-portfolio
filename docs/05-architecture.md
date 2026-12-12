@@ -932,6 +932,7 @@ Il permet notamment de distinguer les données obligatoires des données faculta
 | Description | Présentation libre et synthétique du projet | Facultatif | Recommandée afin de permettre au visiteur de comprendre rapidement la nature du projet |
 | Lien de démonstration | Permet d'accéder à une version publique ou déployée du projet lorsqu'elle existe | Facultatif | Si renseigné, doit pointer vers une ressource accessible |
 | Statut du dépôt | Indique si le dépôt ou la documentation externe est absent, public ou privé | Obligatoire | Valeur parmi `ABSENT`, `PUBLIC` et `PRIVE` |
+| Indicateur de publication (`est_publie`) | Indique si le projet est accessible aux visiteurs | Obligatoire | Booléen valant `false` pour un brouillon (valeur initiale) et `true` pour un projet publié |
 | Lien vers le dépôt | Permet d'accéder au dépôt public ou à la documentation principale du projet lorsqu'ils existent | Facultatif | Obligatoire uniquement lorsque le statut est `PUBLIC` ; absent dans les autres cas |
 
 #### Données relatives aux catégories
@@ -994,8 +995,8 @@ Elles constituent la base permettant de déterminer les associations et les card
 - **RG-D04** — Un projet peut disposer d'un lien vers une démonstration publique lorsqu'une version accessible existe.
 - **RG-D05** — Le statut du dépôt prend l'une des valeurs `ABSENT`, `PUBLIC` ou `PRIVE`.
 - **RG-D06** — Un lien vers le dépôt doit être renseigné uniquement lorsque le statut est `PUBLIC`.
-- **RG-D07** — Tout projet enregistré avec succès est accessible publiquement ; la V1 ne gère pas d'état brouillon.
-- **RG-D08** — L'absence de description, de démonstration ou de ressource externe ne doit pas empêcher l'existence et la présentation d'un projet.
+- **RG-D07** — Tout nouveau projet est créé en brouillon. Seuls les projets publiés sont accessibles aux visiteurs, indépendamment du statut de leur dépôt.
+- **RG-D08** — L'absence de description, de démonstration ou de ressource externe ne doit pas empêcher l'existence d'un projet ni sa publication lorsque les autres règles métier sont respectées.
 
 #### Catégories
 
@@ -1246,6 +1247,7 @@ Les contraintes suivantes complètent le modèle physique :
 - les identifiants principaux sont générés automatiquement et constituent les clés primaires des relations correspondantes ;
 - le titre d'un projet est obligatoire ;
 - le statut du dépôt est obligatoire et limité à `ABSENT`, `PUBLIC` ou `PRIVE` ;
+- l'indicateur de publication est obligatoire et vaut faux par défaut (`est_publie BOOLEAN NOT NULL DEFAULT FALSE`) ;
 - le lien du dépôt est obligatoire si et seulement si son statut est `PUBLIC` ;
 - le nom d'une catégorie est obligatoire et unique ;
 - le nom d'une technologie est obligatoire et unique ;
@@ -1516,22 +1518,18 @@ Le serveur doit vérifier l'existence du projet ainsi que l'appartenance de la r
 
 #### 8.6.8 Gestion du cycle de publication des projets
 
-La création d'un projet n'entraîne pas automatiquement sa publication.
+Le serveur crée chaque projet en brouillon (`est_publie` vaut `false`). La publication du projet est indépendante de la visibilité de son dépôt de code source.
 
-Chaque projet possède un statut de publication pouvant prendre deux valeurs :
+Pour publier ou dépublier un projet, le client transmet explicitement la valeur souhaitée du champ JSON `est_publie` dans une requête d'administration.
 
-- `BROUILLON` : projet accessible uniquement depuis l'administration ;
-- `PUBLIE` : projet accessible publiquement.
+- `true` rend le projet accessible aux visiteurs ;
+- `false` le remet en brouillon sans supprimer ses données. Seule l'administration peut alors le consulter.
 
-Tout nouveau projet est initialisé à l'état `BROUILLON`.
+Pour chaque demande, le serveur vérifie l'authentification de l'administrateur, son autorisation et la présence d'une valeur booléenne. Le domaine vérifie les règles métier applicables à l'opération.
 
-L'administrateur peut publier ou dépublier un projet sans entraîner sa suppression ni la perte de ses données.
+Ces opérations sont idempotentes. Si les contrôles aboutissent et que le projet est déjà dans l'état demandé, le serveur confirme le succès sans modifier les données.
 
-Les opérations de publication et de dépublication sont soumises aux contrôles d'authentification, d'autorisation et de respect des règles métier.
-
-L'API publique ne doit retourner que les projets publiés, y compris lors d'une consultation individuelle par identifiant.
-
-Le statut de publication du projet est indépendant du statut de visibilité de son dépôt de code source.
+L'API publique ne retourne que les projets pour lesquels `est_publie` vaut `true`, y compris lors d'une consultation individuelle par identifiant.
 
 
 

@@ -474,9 +474,9 @@ Ces responsabilités respectent l'organisation modulaire en couches et les règl
 
 La solution devra distinguer les fonctionnalités accessibles publiquement des fonctionnalités réservées à l'administration.
 
-Les opérations publiques doivent permettre notamment la consultation et la recherche des projets sans authentification.
+Les opérations publiques doivent permettre notamment la consultation et la recherche des projets publiés sans authentification.
 
-Les opérations permettant de créer, modifier ou supprimer des données doivent être protégées et accessibles uniquement à un administrateur authentifié et autorisé.
+Les opérations permettant de créer, modifier ou supprimer des données, ainsi que de publier ou dépublier un projet, doivent être protégées et accessibles uniquement à un administrateur authentifié et autorisé.
 
 La solution doit empêcher qu'une opération réservée à l'administration puisse être exécutée uniquement en contournant l'interface utilisateur.
 
@@ -529,6 +529,7 @@ Pour chaque projet, les données peuvent notamment comprendre :
 - une description ;
 - un éventuel lien vers une démonstration publique ;
 - un statut de dépôt parmi `ABSENT`, `PUBLIC` et `PRIVE` ;
+- un indicateur booléen obligatoire `est_publie` ;
 - un éventuel lien vers un dépôt ou une documentation externe ;
 - les catégories associées ;
 - les technologies associées ;
@@ -536,7 +537,15 @@ Pour chaque projet, les données peuvent notamment comprendre :
 
 Les informations détaillées relatives à la conception, à la réalisation, aux tests ou au déploiement d'un projet n'ont pas vocation à être systématiquement structurées et dupliquées dans le portfolio lorsqu'elles sont disponibles dans les ressources externes associées au projet.
 
-La V1 ne gère pas de brouillon : tout projet enregistré avec succès est accessible depuis la partie publique.
+À la création d'un projet, le serveur initialise `est_publie` à `false`. Le projet est alors en brouillon.
+
+Seuls les projets pour lesquels `est_publie` vaut `true` sont accessibles depuis la partie publique.
+
+La publication et la dépublication nécessitent une action explicite de l'administrateur. La publication fixe `est_publie` à `true` et la dépublication le ramène à `false`.
+
+Ces opérations ne doivent entraîner aucune suppression des données du projet.
+
+La publication du projet est indépendante du statut du dépôt de code source.
 
 ### 5.2 Données liées aux catégories et technologies
 
@@ -594,8 +603,11 @@ La validation doit notamment permettre de vérifier :
 - le respect du format attendu ;
 - la validité des valeurs ;
 - la cohérence entre les données associées ;
-- la validité des liens lorsqu'un format particulier est attendu.
+- la validité des liens lorsqu'un format particulier est attendu ;
 - la cohérence entre le statut du dépôt et la présence de son lien ;
+- le type booléen de la valeur demandée pour `est_publie` lors d'une publication ou d'une dépublication ;
+- le respect des transitions autorisées entre brouillon et projet publié ;
+- le respect des règles métier applicables aux opérations de publication et de dépublication ;
 - la présence d'une alternative textuelle pour les ressources visuelles informatives.
 
 Une donnée invalide ne doit pas être enregistrée comme une donnée valide.
@@ -645,7 +657,7 @@ Le mode de stockage, d'accès et de gestion de ces ressources sera défini en fo
 
 Les ressources visuelles hébergées par l'application sont soumises aux mêmes règles de visibilité que le projet auquel elles sont associées.
 
-Le serveur doit vérifier les droits d'accès du demandeur ainsi que le statut de publication du projet avant de transmettre une ressource visuelle.
+Avant de transmettre une ressource visuelle, le serveur doit vérifier les droits d'accès du demandeur et l'indicateur `est_publie` du projet associé. L'accès public exige que cet indicateur vaille `true`.
 
 L'accès direct aux fichiers ne doit pas permettre de contourner ces contrôles.
 
@@ -1816,7 +1828,7 @@ Ces échanges pourront notamment concerner :
 - la récupération du détail d'un projet publié pour la partie publique ;
 - la recherche et le filtrage des projets publiés ;
 - l'authentification de l'administrateur ;
-- la consultation des projets depuis l'administration, indépendamment de leur statut de publication ;
+- la consultation des brouillons et des projets publiés depuis l'administration ;
 - la création d'un projet ;
 - la modification d'un projet ;
 - la publication d'un projet ;
@@ -1860,7 +1872,7 @@ Il doit notamment permettre :
 
 Les données retournées doivent être limitées aux informations utiles au contexte de consultation.
 
-Le serveur doit vérifier le statut de publication des projets avant de transmettre leurs données à la partie publique.
+Le serveur doit vérifier que l'indicateur `est_publie` vaut `true` avant de transmettre les données d'un projet à la partie publique.
 
 Cette vérification doit être réalisée aussi bien lors de la récupération de la liste des projets que lors de la consultation individuelle d'un projet.
 
@@ -1899,7 +1911,7 @@ Les échanges permettant de modifier les données doivent être protégés.
 
 Les opérations suivantes doivent être réservées à l'administrateur autorisé :
 
-- consultation des projets indépendamment de leur statut de publication ;
+- consultation des brouillons et des projets publiés ;
 - création d'un projet ;
 - modification d'un projet ;
 - publication d'un projet ;

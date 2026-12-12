@@ -254,7 +254,7 @@ Les catégories prévues pour la V1 comprennent notamment :
 
 Le filtrage permet de réduire la liste des projets affichés sans modifier leur contenu.
 
-Le visiteur doit pouvoir réinitialiser les filtres afin d'afficher de nouveau l'ensemble des projets.
+Le visiteur doit pouvoir réinitialiser les filtres afin d'afficher de nouveau l'ensemble des projets publiés.
 
 ### 3.6 Liens externes et ressources
 
@@ -325,7 +325,7 @@ Les animations ne doivent pas empêcher ou ralentir l'accès aux informations et
 | ID | Bloc fonctionnel | Fonction principale |
 |----|------------------|---------------------|
 | BF-001 | Accueil | Présenter le profil et orienter le visiteur vers les projets. |
-| BF-002 | Projets | Présenter l'ensemble des réalisations. |
+| BF-002 | Projets | Présenter l'ensemble des projets publiés. |
 | BF-003 | Consulter le détail d'un projet | Afficher les informations détaillées d'un projet ainsi que ses technologies, catégories, ressources visuelles et liens disponibles. |
 | BF-004 | Rechercher un projet | Permettre une recherche textuelle sur les projets à partir des informations pertinentes. |
 | BF-005 | Filtrage | Filtrer les projets selon leur catégorie. |
@@ -397,7 +397,7 @@ Les parcours doivent rester simples et limiter le nombre d'actions nécessaires 
 
 **Acteur principal :** Visiteur
 
-**Précondition :** Le projet sélectionné existe et possède le statut publié.
+**Précondition :** Le projet sélectionné doit exister et être publié.
 
 **Scénario nominal :**
 
@@ -436,7 +436,7 @@ Les résultats correspondant aux termes saisis sont affichés à l'utilisateur.
 
 Si aucun projet ne correspond à la recherche, un état explicite indique qu'aucun résultat n'a été trouvé.
 
-Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une nouvelle recherche ou de revenir à l'ensemble des projets.
+Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une nouvelle recherche ou de revenir à l'ensemble des projets publiés.
 
 ### 4.5 Filtrage des projets
 
@@ -453,7 +453,7 @@ Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une no
    - Autres.
 3. L'application affiche les projets correspondant au filtre sélectionné.
 4. Le visiteur peut consulter le détail d'un projet.
-5. Il peut réinitialiser le filtre afin d'afficher de nouveau l'ensemble des projets.
+5. Il peut réinitialiser le filtre afin d'afficher de nouveau l'ensemble des projets publiés.
 
 **Résultat attendu :** le visiteur peut cibler rapidement les réalisations correspondant au domaine qu'il souhaite évaluer.
 
@@ -518,10 +518,10 @@ Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une no
 4. L'administrateur renseigne les informations du projet.
 5. Il valide la création.
 6. L'application vérifie les données saisies.
-7. Si les données sont valides, le projet est enregistré à l'état brouillon.
+7. Si les données sont valides, le projet est enregistré en brouillon.
 8. L'application confirme la création du projet.
 
-**Résultat attendu :** le nouveau projet est enregistré à l'état brouillon et reste inaccessible aux visiteurs jusqu'à sa publication.
+**Résultat attendu :** le nouveau projet est enregistré en brouillon et reste inaccessible aux visiteurs jusqu'à sa publication.
 
 
 
@@ -570,7 +570,7 @@ Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une no
 **Parcours :**
 
 1. L'administrateur authentifié accède à l'espace d'administration.
-2. L'application affiche la liste des projets existants, accompagnés de leur statut de publication.
+2. L'application affiche la liste des projets et indique pour chacun s'il est en brouillon ou publié.
 3. L'administrateur peut sélectionner un projet.
 4. Les actions de modification, de suppression, de publication ou de dépublication sont accessibles selon l'état du projet.
 5. Une action permettant d'ajouter un nouveau projet est également disponible.
@@ -604,7 +604,7 @@ Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une no
 | PU-006 | Prise de contact | Interface du portfolio | Ouverture du client de messagerie |
 | PU-007 | Changement de thème | Interface du portfolio | Application et mémorisation du thème choisi |
 | PU-008 | Authentification de l'administrateur | Page d'administration | Accès sécurisé à l'administration |
-| PU-009 | Ajout d'un projet | Administration | Création d'un nouveau projet |
+| PU-009 | Ajout d'un projet | Administration | Création d'un projet en brouillon |
 | PU-010 | Modification d'un projet | Administration | Mise à jour d'un projet existant |
 | PU-011 | Suppression d'un projet | Administration | Retrait d'un projet |
 | PU-012 | Consultation des projets administrables | Administration | Accès à la liste des projets à gérer |
@@ -645,7 +645,7 @@ afin de découvrir les réalisations disponibles.
 
 #### Critères d'acceptation
 
-- les projets disponibles sont présentés sous une forme permettant de les distinguer ;
+- les projets publiés sont présentés sous une forme permettant de les distinguer ;
 - chaque projet affiche au minimum son titre et ses catégories ;
 - la description peut être affichée lorsqu'elle est renseignée ;
 - les technologies associées peuvent être affichées lorsqu'elles existent ;
@@ -686,7 +686,7 @@ afin de consulter uniquement les réalisations appartenant à un domaine particu
 
 **En tant que visiteur**,  
 je veux pouvoir réinitialiser mes critères de recherche et de filtrage,  
-afin de retrouver l'ensemble des projets disponibles.
+afin de retrouver l'ensemble des projets publiés.
 
 
 
@@ -804,7 +804,7 @@ afin de terminer ma session d'administration.
 | US-007 | Réinitialiser la recherche et les filtres | Visiteur | Haute |
 | US-008 | Accéder à une démonstration | Visiteur | Moyenne |
 | US-009 | Accéder au dépôt public | Visiteur | Haute |
-| US-010 | Identifier un projet non public | Visiteur | Haute |
+| US-010 | Identifier un dépôt non public | Visiteur | Haute |
 | US-011 | Accéder aux profils professionnels | Visiteur | Haute |
 | US-012 | Contacter le développeur | Visiteur | Haute |
 | US-013 | Changer de thème | Visiteur | Moyenne |
@@ -1161,7 +1161,7 @@ Lorsqu'une ressource visuelle informative est ajoutée, une alternative textuell
 
 Les informations obligatoires définies par les règles métier doivent être renseignées avant l'enregistrement.
 
-Si les données sont valides, le projet est enregistré de manière persistante.
+Si les données sont valides, l'application enregistre le projet en brouillon de manière persistante.
 
 Si les données sont invalides ou incomplètes, l'enregistrement doit être refusé et les erreurs doivent être signalées à l'administrateur.
 
@@ -1256,7 +1256,7 @@ La description d'un projet est facultative mais recommandée afin de permettre a
 
 Les technologies, les ressources visuelles, le lien vers une démonstration et le lien vers un dépôt sont facultatifs et peuvent être renseignés lorsqu'ils sont pertinents et disponibles.
 
-La V1 ne gère pas d'état brouillon distinct : tout projet enregistré avec succès est immédiatement disponible dans la partie publique du portfolio.
+Tout nouveau projet est enregistré en brouillon. Il reste inaccessible aux visiteurs jusqu'à ce que l'administrateur le publie. La dépublication le remet en brouillon sans supprimer ses données.
 
 ---
 
@@ -1306,10 +1306,7 @@ Aucun lien permettant d'accéder à un dépôt privé ne doit être exposé publ
 
 #### RM-006 — Identification des ressources non publiques
 
-Lorsqu'un projet ou son code source ne peut pas être rendu public, cette situation peut être indiquée au visiteur à l'aide d'une mention telle que :
-
-- **« Dépôt privé »** ;
-- **« Code non public »**.
+Lorsque le dépôt d'un projet publié est privé, la fiche du projet peut afficher la mention **« Dépôt privé »** ou **« Code non public »**.
 
 Cette indication ne doit révéler aucune information confidentielle relative au projet.
 
@@ -1347,7 +1344,7 @@ Une action permettant de réinitialiser les critères doit être proposée.
 
 #### RM-010 — Réinitialisation des critères
 
-La réinitialisation de la recherche et des filtres doit permettre de revenir à l'affichage de l'ensemble des projets disponibles.
+La réinitialisation de la recherche et des filtres doit permettre de revenir à l'affichage de l'ensemble des projets publiés.
 
 ---
 
@@ -1480,7 +1477,7 @@ Lorsqu'aucun projet ne correspond à la recherche ou aux filtres sélectionnés 
 - le message **« Aucun projet correspondant. »** doit être présenté ;
 - une action permettant de réinitialiser les critères doit être disponible.
 
-Après réinitialisation, l'ensemble des projets doit de nouveau être affiché.
+Après réinitialisation, l'ensemble des projets publiés doit de nouveau être affiché.
 
 ---
 
@@ -1488,7 +1485,7 @@ Après réinitialisation, l'ensemble des projets doit de nouveau être affiché.
 
 #### CP-002 — Champ de recherche vide
 
-Lorsque le champ de recherche est vide et qu'aucun filtre n'est actif, l'ensemble des projets disponibles doit être affiché.
+Lorsque le champ de recherche est vide et qu'aucun filtre n'est actif, l'ensemble des projets publiés doit être affiché.
 
 La suppression du contenu précédemment saisi dans le champ de recherche doit permettre de revenir à la liste correspondant aux éventuels filtres encore actifs.
 
