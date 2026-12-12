@@ -7,7 +7,7 @@
 | Version | 1.1 |
 | Auteur | Fidel Nziengui Ateba |
 | Statut | À valider |
-| Dernière mise à jour | 26/08/2026 |
+| Dernière mise à jour | 12/12/2026 |
 
 ---
 
@@ -474,9 +474,9 @@ Ces responsabilités respectent l'organisation modulaire en couches et les règl
 
 La solution devra distinguer les fonctionnalités accessibles publiquement des fonctionnalités réservées à l'administration.
 
-Les opérations publiques doivent permettre notamment la consultation et la recherche des projets sans authentification.
+Les opérations publiques doivent permettre notamment la consultation et la recherche des projets publiés sans authentification.
 
-Les opérations permettant de créer, modifier ou supprimer des données doivent être protégées et accessibles uniquement à un administrateur authentifié et autorisé.
+Les opérations permettant de créer, modifier ou supprimer des données, ainsi que de publier ou dépublier un projet, doivent être protégées et accessibles uniquement à un administrateur authentifié et autorisé.
 
 La solution doit empêcher qu'une opération réservée à l'administration puisse être exécutée uniquement en contournant l'interface utilisateur.
 
@@ -528,15 +528,28 @@ Pour chaque projet, les données peuvent notamment comprendre :
 - un titre ;
 - une description ;
 - un éventuel lien vers une démonstration publique ;
-- un statut de dépôt parmi `ABSENT`, `PUBLIC` et `PRIVE` ;
-- un éventuel lien vers un dépôt ou une documentation externe ;
+- un statut de dépôt obligatoire parmi `ABSENT`, `PUBLIC` et `PRIVE` ;
+- un indicateur booléen obligatoire `est_publie` ;
+- un lien vers un dépôt ou une documentation externe, obligatoire lorsque le statut du dépôt est `PUBLIC` et absent dans les autres cas ;
 - les catégories associées ;
 - les technologies associées ;
 - les ressources visuelles associées.
 
+Le statut du dépôt, représenté par l'attribut `statut_depot`, doit être explicitement renseigné lors de la création d'un projet.
+
+Aucune valeur par défaut ne doit être appliquée par le serveur ou par la base de données en l'absence de cette information.
+
 Les informations détaillées relatives à la conception, à la réalisation, aux tests ou au déploiement d'un projet n'ont pas vocation à être systématiquement structurées et dupliquées dans le portfolio lorsqu'elles sont disponibles dans les ressources externes associées au projet.
 
-La V1 ne gère pas de brouillon : tout projet enregistré avec succès est accessible depuis la partie publique.
+À la création d'un projet, le serveur initialise `est_publie` à `false`. Le projet est alors en brouillon.
+
+Seuls les projets pour lesquels `est_publie` vaut `true` sont accessibles depuis la partie publique.
+
+La publication et la dépublication nécessitent une action explicite de l'administrateur. La publication fixe `est_publie` à `true` et la dépublication le ramène à `false`.
+
+Ces opérations ne doivent entraîner aucune suppression des données du projet.
+
+La publication du projet est indépendante du statut du dépôt de code source.
 
 ### 5.2 Données liées aux catégories et technologies
 
@@ -594,19 +607,29 @@ La validation doit notamment permettre de vérifier :
 - le respect du format attendu ;
 - la validité des valeurs ;
 - la cohérence entre les données associées ;
-- la validité des liens lorsqu'un format particulier est attendu.
-- la cohérence entre le statut du dépôt et la présence de son lien ;
+- la validité des liens lorsqu'un format particulier est attendu ;
+- la présence explicite du statut du dépôt lors de la création d'un projet ;
+- la conformité du statut du dépôt à l'une des valeurs autorisées : `ABSENT`, `PUBLIC` ou `PRIVE` ;
+- la présence d'un lien valide lorsque le statut du dépôt est `PUBLIC` ;
+- l'absence de lien associé au dépôt lorsque son statut est `ABSENT` ou `PRIVE` ;
+- le type booléen de la valeur demandée pour `est_publie` lors d'une publication ou d'une dépublication ;
+- le respect des transitions autorisées entre brouillon et projet publié ;
+- le respect des règles métier applicables aux opérations de publication et de dépublication ;
 - la présence d'une alternative textuelle pour les ressources visuelles informatives.
 
 Une donnée invalide ne doit pas être enregistrée comme une donnée valide.
 
 La validation ne doit pas reposer uniquement sur les contrôles réalisés dans l'interface utilisateur lorsqu'une opération peut être exécutée autrement.
 
+Lors d'une modification partielle d'un projet, le serveur doit valider l'état final résultant de l'application des modifications demandées aux données existantes.
+
+Toute incohérence entre le statut du dépôt et le lien associé doit entraîner le refus de l'opération, sans modification des données précédemment persistées.
+
 
 
 ### 5.6 Intégrité et cohérence des données
 
-La solution doit préserver la cohérence des données pendant les opérations de création, de modification et de suppression.
+La solution doit préserver la cohérence des données pendant les opérations de création, de modification, de publication, de dépublication et de suppression.
 
 Elle doit notamment éviter :
 
@@ -614,6 +637,22 @@ Elle doit notamment éviter :
 - les associations invalides entre les différentes données ;
 - les références vers des données inexistantes ;
 - les duplications non souhaitées lorsque celles-ci peuvent être évitées par le modèle retenu.
+
+Les opérations nécessitant plusieurs écritures transactionnelles doivent garantir leur atomicité. En cas d'échec, aucune modification transactionnelle partielle ne doit être conservée.
+
+La solution doit intégrer un mécanisme de contrôle de concurrence permettant de détecter les opérations administratives fondées sur un état obsolète d'un projet.
+
+Ce mécanisme doit garantir :
+
+- la prise en compte des modifications directes et indirectes affectant l'état d'un projet ;
+- la vérification de l'état attendu avant l'application des modifications demandées ;
+- la protection contre les modifications concurrentes susceptibles d'invalider cette vérification avant la validation de la transaction ;
+- le refus des opérations fondées sur un état obsolète, conformément au comportement défini par CP-017 ;
+- la préservation de la cohérence des données en cas d'opérations concurrentes portant sur plusieurs entités associées.
+
+Le contrôle de concurrence doit être assuré côté serveur et ne doit pas dépendre exclusivement des contrôles réalisés dans l'interface utilisateur.
+
+Les mécanismes transactionnels et de contrôle de concurrence retenus sont détaillés dans le document d'architecture.
 
 Les contraintes d'intégrité précises sont définies dans le modèle physique PostgreSQL et doivent être reproduites dans les migrations versionnées.
 
@@ -642,6 +681,16 @@ Chaque ressource visuelle doit disposer d'une alternative textuelle. Une valeur 
 Le mécanisme de stockage des fichiers ne doit pas être confondu avec le stockage des informations permettant de les référencer.
 
 Le mode de stockage, d'accès et de gestion de ces ressources sera défini en fonction de l'architecture et de la solution d'hébergement retenues.
+
+Les ressources visuelles hébergées par l'application sont soumises aux mêmes règles de visibilité que le projet auquel elles sont associées.
+
+Avant de transmettre une ressource visuelle, le serveur doit vérifier les droits d'accès du demandeur et l'indicateur `est_publie` du projet associé. L'accès public exige que cet indicateur vaille `true`.
+
+L'accès direct aux fichiers ne doit pas permettre de contourner ces contrôles.
+
+Pour les ressources hébergées par des services externes, l'application contrôle uniquement la diffusion de leurs références. Leur accessibilité reste sous la responsabilité du service d'hébergement externe.
+
+La dépublication d'un projet doit empêcher tout nouvel accès public à ses ressources visuelles hébergées par l'application, sans garantir la suppression des copies précédemment obtenues par les visiteurs.
 
 
 
@@ -1802,13 +1851,15 @@ L'architecture devra identifier les échanges nécessaires entre les différents
 
 Ces échanges pourront notamment concerner :
 
-- la récupération de l'ensemble des projets enregistrés pour la partie publique ;
-- la récupération du détail d'un projet ;
-- la recherche et le filtrage des projets ;
+- la récupération de l'ensemble des projets publiés pour la partie publique ;
+- la récupération du détail d'un projet publié pour la partie publique ;
+- la recherche et le filtrage des projets publiés ;
 - l'authentification de l'administrateur ;
-- la consultation des projets depuis l'administration ;
+- la consultation des brouillons et des projets publiés depuis l'administration ;
 - la création d'un projet ;
 - la modification d'un projet ;
+- la publication d'un projet ;
+- la dépublication d'un projet ;
 - la suppression d'un projet ;
 - l'accès aux données persistées ;
 - les éventuelles interactions avec des services externes.
@@ -1841,18 +1892,44 @@ Le mécanisme d'échange retenu doit permettre à la partie publique de récupé
 
 Il doit notamment permettre :
 
-- d'obtenir la liste des projets enregistrés ;
+- d'obtenir la liste des projets publiés ;
 - d'obtenir les informations nécessaires aux cartes de présentation ;
-- d'obtenir le détail d'un projet ;
+- d'obtenir le détail d'un projet publié ;
 - d'obtenir les catégories et technologies associées lorsque cela est nécessaire.
 
 Les données retournées doivent être limitées aux informations utiles au contexte de consultation.
+
+Le serveur doit vérifier que l'indicateur `est_publie` vaut `true` avant de transmettre les données d'un projet à la partie publique.
+
+Cette vérification doit être réalisée aussi bien lors de la récupération de la liste des projets que lors de la consultation individuelle d'un projet.
+
+Lorsqu'un projet est inexistant ou non publié, le serveur doit retourner à la partie publique une réponse HTTP `404 Not Found` dont le contenu ne permet pas de distinguer ces deux situations.
+
+Dans le contexte de l'administration, la consultation détaillée d'un projet doit fournir les informations nécessaires à sa gestion ainsi que les validateurs nécessaires aux opérations soumises au contrôle de concurrence.
+
+Les informations retournées et l'ensemble des validateurs associés doivent correspondre à un même état cohérent des données persistées.
+
+Cette exigence concerne notamment :
+
+- les informations propres au projet ;
+- son état de publication ;
+- les catégories et technologies associées ;
+- les références et métadonnées des ressources visuelles ;
+- les validateurs des ressources administratives soumises au contrôle de concurrence.
+
+Une modification concurrente intervenant pendant la construction de la réponse ne doit pas entraîner la transmission de données et de validateurs correspondant à des états incompatibles.
+
+Les mécanismes permettant de garantir cette cohérence sont définis dans le document d'architecture.
 
 
 
 ### 12.4 Recherche et filtrage
 
 Les mécanismes d'échange doivent permettre de répondre aux besoins de recherche et de filtrage définis dans les spécifications fonctionnelles.
+
+Dans la partie publique, la recherche et le filtrage doivent porter exclusivement sur les projets publiés.
+
+Les projets non publiés ne doivent pas être transmis au client public, indépendamment du mécanisme de recherche et de filtrage retenu.
 
 Selon l'architecture et le volume de données retenus, la recherche et le filtrage pourront être réalisés :
 
@@ -1877,9 +1954,13 @@ Les échanges permettant de modifier les données doivent être protégés.
 
 Les opérations suivantes doivent être réservées à l'administrateur autorisé :
 
+- consultation des brouillons et des projets publiés ;
 - création d'un projet ;
 - modification d'un projet ;
-- suppression d'un projet.
+- publication d'un projet ;
+- dépublication d'un projet ;
+- suppression d'un projet ;
+- ajout, modification et suppression des ressources visuelles associées à un projet.
 
 La réception d'une demande de modification ne doit pas entraîner automatiquement son exécution.
 
@@ -1890,7 +1971,24 @@ Avant toute modification persistante, le système doit notamment vérifier :
 - la validité des données reçues ;
 - l'existence des ressources concernées lorsque cela est nécessaire.
 
+Les opérations administratives suivantes doivent être soumises à une précondition permettant de vérifier l'état attendu de la ressource ciblée :
 
+- la modification d'un projet existant ;
+- la suppression d'un projet ;
+- la publication et la dépublication d'un projet ;
+- l'ajout, la modification et la suppression d'une ressource visuelle associée à un projet.
+
+Pour chacune de ces opérations, le client doit transmettre un validateur correspondant à la ressource ciblée et à l'état sur lequel repose la demande.
+
+Le serveur doit vérifier systématiquement la correspondance entre le validateur transmis et le validateur courant de la ressource ciblée.
+
+L'absence de précondition ou l'utilisation d'un validateur ne correspondant pas à l'état courant de la ressource ciblée doit entraîner le refus de l'opération, sans application des modifications demandées.
+
+La vérification de la précondition et l'application des modifications doivent respecter les garanties de contrôle de concurrence définies au §5.6.
+
+La création d'un projet n'est pas soumise à cette exigence de précondition.
+
+Les modalités de transmission, de comparaison et de génération des validateurs ainsi que les réponses HTTP associées sont définies dans le document d'architecture.
 
 ### 12.6 Format des données échangées
 

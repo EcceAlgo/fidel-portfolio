@@ -22,6 +22,7 @@ entity "Projet" as Projet {
   description
   lien_demonstration
   statut_depot
+  est_publie
   lien_depot
 }
 

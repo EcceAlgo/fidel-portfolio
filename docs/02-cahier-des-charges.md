@@ -7,7 +7,7 @@
 | Version | 1.1 |
 | Auteur | Fidel Nziengui Ateba |
 | Statut | Validé |
-| Dernière mise à jour | 26/08/2026 |
+| Dernière mise à jour | 12/12/2026 |
 
 ---
 
@@ -162,7 +162,7 @@ Le projet **Fidel Portfolio** implique plusieurs parties prenantes intervenant �
 
 | Partie prenante | Rôle |
 |-----------------|------|
-| Porteur du projet / Administrateur | Analyse le besoin, conçoit, développe, teste, déploie et maintient l'application. Administre également les projets publiés dans le portfolio. |
+| Porteur du projet / Administrateur | Analyse le besoin, conçoit, développe, teste, déploie et maintient l'application. Administre également les projets et leur publication dans le portfolio. |
 | Recruteur | Consulte le portfolio afin d'évaluer les compétences et les réalisations du développeur. |
 | Responsable technique | Analyse la qualité technique du projet, l'architecture et les choix d'ingénierie. |
 | Client potentiel | Évalue les réalisations avant une éventuelle collaboration professionnelle. |
@@ -179,8 +179,8 @@ Les exigences fonctionnelles décrivent les fonctionnalités que devra offrir la
 | EF-001 | Le système doit permettre au visiteur de consulter la page d'accueil du portfolio. |
 | EF-002 | Le système doit permettre au visiteur de consulter le profil professionnel du développeur. |
 | EF-003 | Le système doit permettre au visiteur de consulter les compétences techniques du développeur. |
-| EF-004 | Le système doit permettre au visiteur de consulter la liste des projets réalisés. |
-| EF-005 | Le système doit permettre au visiteur de consulter la fiche détaillée d'un projet. |
+| EF-004 | Le système doit permettre au visiteur de consulter la liste des projets publiés. |
+| EF-005 | Le système doit permettre au visiteur de consulter la fiche détaillée d'un projet publié. |
 | EF-006 | Le système doit afficher les technologies utilisées pour chaque projet. |
 | EF-007 | Le système doit permettre d'accéder au dépôt GitHub associé lorsqu'il est public. |
 | EF-008 | Le système doit permettre d'accéder aux profils GitHub et LinkedIn du développeur. |
@@ -195,7 +195,7 @@ Les exigences fonctionnelles décrivent les fonctionnalités que devra offrir la
 | EF-017 | Le système doit permettre à l'administrateur de modifier un projet existant. |
 | EF-018 | Le système doit permettre à l'administrateur de supprimer un projet existant. |
 | EF-019 | Le système doit permettre de conserver les données des projets de manière persistante. |
-| EF-020 | Le système doit afficher aux visiteurs tout projet enregistré avec succès. La V1 ne gère pas d'état brouillon distinct. |
+| EF-020 | Le système doit permettre à l'administrateur de créer un projet à l'état brouillon, de le publier et de le dépublier. Seuls les projets publiés doivent être accessibles aux visiteurs. |
 | EF-021 | Le système doit permettre d'accéder à la démonstration publique d'un projet lorsqu'elle est disponible. |
 
 ---
@@ -308,9 +308,10 @@ La première version de **Fidel Portfolio** sera considérée comme conforme au 
 | CA-015 | L'administrateur peut créer un projet et celui-ci est conservé par l'application. |
 | CA-016 | L'administrateur peut modifier les informations d'un projet existant et les modifications sont conservées. |
 | CA-017 | L'administrateur peut supprimer un projet existant. |
-| CA-018 | Tout projet enregistré avec succès est correctement affiché dans le portfolio. |
+| CA-018 | Tout projet publié est correctement affiché dans la partie publique du portfolio. Aucun projet non publié ne doit y être accessible. |
 | CA-019 | Les données invalides sont refusées lors de la gestion d'un projet. |
 | CA-020 | Les fonctionnalités essentielles sont utilisables au clavier et les contenus visuels informatifs disposent d'une alternative textuelle. |
+| CA-021 | L'administrateur peut publier et dépublier un projet. Sa disponibilité publique correspond à son état de publication et ses données sont conservées lors de ces opérations. |
 
 ---
 

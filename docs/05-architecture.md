@@ -7,7 +7,7 @@
 | Version | 1.1 |
 | Auteur | Fidel Nziengui Ateba |
 | Statut | À valider |
-| Dernière mise à jour | 26/08/2026 |
+| Dernière mise à jour | 12/12/2026 |
 
 ---
 
@@ -836,6 +836,7 @@ Les informations nécessaires à sa représentation peuvent notamment comprendre
 - une description ;
 - un éventuel lien vers une démonstration publique ;
 - le statut du dépôt ou de la documentation externe ;
+- l'état de publication du projet, représenté par le booléen `est_publie` ;
 - un éventuel lien vers un dépôt ou une documentation externe ;
 - les informations nécessaires à l'association de ressources visuelles.
 
@@ -845,7 +846,15 @@ Les informations techniques détaillées relatives à la conception, à la réal
 
 Le statut du dépôt prend l'une des valeurs **absent**, **public** ou **privé**. Il permet de distinguer l'absence de ressource d'une ressource volontairement non publique sans conserver ni exposer de lien privé.
 
-La V1 ne gère pas de brouillon : tout projet enregistré avec succès devient accessible dans la partie publique.
+L'état de publication d'un projet est représenté par le booléen `est_publie`.
+
+Tout nouveau projet est initialisé avec la valeur `FALSE`, correspondant à un projet à l'état brouillon.
+
+Seuls les projets pour lesquels `est_publie` vaut `TRUE` sont accessibles depuis la partie publique.
+
+La publication et la dépublication permettent de modifier la disponibilité publique d'un projet sans supprimer ses données.
+
+L'état de publication du projet est indépendant du statut de son dépôt.
 
 #### Catégorie
 
@@ -932,6 +941,7 @@ Il permet notamment de distinguer les données obligatoires des données faculta
 | Description | Présentation libre et synthétique du projet | Facultatif | Recommandée afin de permettre au visiteur de comprendre rapidement la nature du projet |
 | Lien de démonstration | Permet d'accéder à une version publique ou déployée du projet lorsqu'elle existe | Facultatif | Si renseigné, doit pointer vers une ressource accessible |
 | Statut du dépôt | Indique si le dépôt ou la documentation externe est absent, public ou privé | Obligatoire | Valeur parmi `ABSENT`, `PUBLIC` et `PRIVE` |
+| Indicateur de publication (`est_publie`) | Indique si le projet est accessible aux visiteurs | Obligatoire | Booléen valant `false` pour un brouillon (valeur initiale) et `true` pour un projet publié |
 | Lien vers le dépôt | Permet d'accéder au dépôt public ou à la documentation principale du projet lorsqu'ils existent | Facultatif | Obligatoire uniquement lorsque le statut est `PUBLIC` ; absent dans les autres cas |
 
 #### Données relatives aux catégories
@@ -992,10 +1002,10 @@ Elles constituent la base permettant de déterminer les associations et les card
 - **RG-D02** — Chaque projet possède obligatoirement un titre.
 - **RG-D03** — La description d'un projet est facultative mais recommandée.
 - **RG-D04** — Un projet peut disposer d'un lien vers une démonstration publique lorsqu'une version accessible existe.
-- **RG-D05** — Le statut du dépôt prend l'une des valeurs `ABSENT`, `PUBLIC` ou `PRIVE`.
-- **RG-D06** — Un lien vers le dépôt doit être renseigné uniquement lorsque le statut est `PUBLIC`.
-- **RG-D07** — Tout projet enregistré avec succès est accessible publiquement ; la V1 ne gère pas d'état brouillon.
-- **RG-D08** — L'absence de description, de démonstration ou de ressource externe ne doit pas empêcher l'existence et la présentation d'un projet.
+- **RG-D05** — Chaque projet possède obligatoirement un statut de dépôt parmi les valeurs `ABSENT`, `PUBLIC` ou `PRIVE`.
+- **RG-D06** — Un lien vers le dépôt ou la documentation externe doit obligatoirement être renseigné lorsque le statut du dépôt est `PUBLIC` et doit être absent lorsque ce statut est `ABSENT` ou `PRIVE`.
+- **RG-D07** — Tout nouveau projet est créé en brouillon. Seuls les projets publiés sont accessibles aux visiteurs, indépendamment du statut de leur dépôt.
+- **RG-D08** — L'absence de description, de démonstration ou de ressource externe ne doit pas empêcher l'existence d'un projet ni sa publication lorsque les autres règles métier sont respectées.
 
 #### Catégories
 
@@ -1245,8 +1255,10 @@ Les contraintes suivantes complètent le modèle physique :
 
 - les identifiants principaux sont générés automatiquement et constituent les clés primaires des relations correspondantes ;
 - le titre d'un projet est obligatoire ;
-- le statut du dépôt est obligatoire et limité à `ABSENT`, `PUBLIC` ou `PRIVE` ;
-- le lien du dépôt est obligatoire si et seulement si son statut est `PUBLIC` ;
+- le statut du dépôt est obligatoire, limité aux valeurs `ABSENT`, `PUBLIC` et `PRIVE`, et ne possède aucune valeur par défaut ;
+- l'indicateur de publication est obligatoire et vaut faux par défaut (`est_publie BOOLEAN NOT NULL DEFAULT FALSE`) ;
+- lorsque le statut du dépôt est `PUBLIC`, le lien associé doit être non nul, non vide et ne doit pas être constitué uniquement de caractères d'espacement ;
+- lorsque le statut du dépôt est `ABSENT` ou `PRIVE`, le lien associé doit être nul (`NULL`) ;
 - le nom d'une catégorie est obligatoire et unique ;
 - le nom d'une technologie est obligatoire et unique ;
 - une ressource visuelle doit obligatoirement être associée à un projet ;
@@ -1278,6 +1290,540 @@ Le schéma SQL doit traduire notamment :
 Les évolutions ultérieures du schéma doivent être réalisées au travers de mécanismes de migration afin de conserver la traçabilité des modifications appliquées à la base de données.
 
 Les fichiers d'implémentation du schéma sont conservés avec les artefacts d'infrastructure de l'application.
+
+### 7.11 Gestion des transactions
+
+Les opérations métier nécessitant plusieurs écritures en base de données doivent garantir l'atomicité des modifications effectuées.
+
+La couche application détermine les frontières transactionnelles en fonction des besoins des cas d'utilisation.
+
+La couche infrastructure assure la gestion technique des transactions au moyen des mécanismes fournis par le système de gestion de base de données.
+
+Les écritures participant à une même opération atomique doivent partager un contexte transactionnel commun.
+
+Lorsque l'ensemble des écritures réussit et que les règles métier sont respectées, la transaction est validée.
+
+Lorsqu'une défaillance empêche l'achèvement de l'opération, les modifications transactionnelles effectuées sont annulées afin de préserver la cohérence des données.
+
+Le succès d'une opération nécessitant une transaction ne doit être confirmé au client qu'après la validation effective de celle-ci.
+
+La couche application ne doit pas dépendre directement des mécanismes techniques propres au système de gestion de base de données.
+
+### 7.12 Cohérence entre les données persistées et les fichiers associés
+
+Les transactions de la base de données ne couvrent pas les opérations effectuées dans un espace de stockage de fichiers indépendant.
+
+La couche application coordonne les opérations impliquant conjointement la persistance des métadonnées et le stockage des fichiers associés.
+
+Chaque fichier hébergé par l'application dispose d'un identifiant de stockage unique.
+
+Lorsqu'un fichier a été enregistré mais que l'échec de la persistance de ses métadonnées est confirmé, une opération de suppression compensatoire est effectuée.
+
+Les opérations de suppression compensatoire doivent être idempotentes.
+
+Lorsque le résultat de la transaction est incertain, aucune suppression compensatoire immédiate ne doit être effectuée tant que l'absence définitive de référence au fichier n'a pas été établie.
+
+Les échecs de compensation sont journalisés afin de permettre leur diagnostic et leur traitement ultérieur.
+
+Un mécanisme périodique de réconciliation permet d'identifier et de supprimer les fichiers orphelins, notamment ceux résultant d'une défaillance applicative ou d'un arrêt brutal du serveur.
+
+Ce mécanisme doit respecter un délai de grâce, exclure les opérations en cours et garantir qu'aucune référence valide ne puisse être créée concurremment pour un fichier en cours de suppression.
+
+Lorsque l'état des données persistées ne peut pas être vérifié de manière fiable, la suppression des fichiers concernés est différée.
+
+Les fichiers dépourvus de métadonnées valides ne doivent pas être accessibles publiquement.
+
+La cohérence entre les données persistées et les fichiers associés repose ainsi sur des opérations de compensation et de réconciliation, sans recours à un mécanisme de transaction distribuée dans le périmètre de la V1.
+
+### 7.13 Suppression des fichiers associés
+
+La suppression d'une ressource visuelle hébergée par l'application distingue la suppression logique de la ressource et la suppression physique du fichier associé.
+
+L'identifiant de stockage du fichier est récupéré avant la suppression de ses métadonnées.
+
+La suppression des métadonnées est effectuée dans une transaction de la base de données.
+
+La suppression physique du fichier ne doit être engagée qu'après confirmation de la validation de cette transaction et sous réserve qu'aucune référence valide au fichier ne subsiste.
+
+Lorsque l'échec de la transaction est confirmé, le fichier est conservé.
+
+Lorsque le résultat de la transaction est incertain, le fichier est provisoirement conservé jusqu'à la détermination de son état de référencement.
+
+La suppression logique rend la ressource inaccessible depuis l'application, indépendamment de la suppression physique du fichier.
+
+Lorsque la suppression logique est confirmée, l'opération est considérée comme réussie et le serveur retourne une réponse HTTP `204 No Content`.
+
+En cas d'échec de la suppression physique, l'incident est journalisé et le fichier est pris en charge par le mécanisme de réconciliation défini précédemment.
+
+La suppression d'une ressource visuelle hébergée par un service externe entraîne uniquement la suppression de sa référence dans l'application.
+
+### 7.14 Suppression complète d'un projet
+
+La suppression d'un projet entraîne la suppression définitive de ses données propres, de ses associations et des métadonnées de ses ressources visuelles.
+
+Les catégories et les technologies associées au projet sont conservées.
+
+Les identifiants de stockage des fichiers hébergés par l'application sont récupérés avant la suppression du projet, dans le cadre de la même transaction.
+
+La récupération de ces identifiants et la suppression du projet doivent être coordonnées avec les opérations concurrentes de gestion des ressources visuelles.
+
+La suppression du projet et les suppressions en cascade associées sont réalisées dans une transaction de la base de données.
+
+Après confirmation de la validation de cette transaction, la suppression physique des fichiers concernés est engagée, conformément aux règles définies précédemment.
+
+Chaque fichier est traité indépendamment afin que l'échec d'une suppression physique n'empêche pas le traitement des autres fichiers.
+
+Les échecs de suppression physique sont journalisés et pris en charge par le mécanisme de réconciliation différée.
+
+Lorsque la suppression logique du projet est confirmée, le serveur retourne une réponse HTTP `204 No Content`, indépendamment du résultat immédiat des suppressions physiques.
+
+Les ressources hébergées par des services externes ne font l'objet d'aucune suppression physique par l'application.
+
+## 8. Communication entre les composants
+
+### 8.1 Identification des besoins de communication
+
+L'architecture retenue pour **Fidel Portfolio** nécessite des échanges entre plusieurs composants afin de permettre la consultation, le traitement et la modification des données.
+
+Deux principaux échanges sont identifiés :
+
+- les échanges entre l'application cliente et l'application serveur ;
+- les échanges entre l'application serveur et le système de persistance.
+
+Les échanges entre l'application cliente et l'application serveur doivent notamment permettre :
+
+- la consultation des informations publiques du portfolio ;
+- la consultation, la recherche et le filtrage des projets ;
+- la transmission des demandes d'authentification ;
+- l'exécution des opérations d'administration ;
+- la transmission des résultats des traitements et des éventuelles erreurs.
+
+### 8.2 Choix du mode de communication
+
+Les fonctionnalités prévues pour la V1 ne nécessitent pas la transmission instantanée des modifications effectuées sur les données vers les visiteurs.
+
+Un mécanisme de communication fondé sur le principe de **requête-réponse** est donc retenu.
+
+L'application cliente formule une demande à destination de l'application serveur, qui réalise les traitements nécessaires et retourne une réponse.
+
+Les mécanismes de communication en temps réel ne sont pas retenus pour la V1, en l'absence de besoins fonctionnels justifiant leur mise en œuvre.
+
+### 8.3 Choix du protocole de communication
+
+Le protocole HTTP est retenu pour les échanges entre l'application cliente et l'application serveur.
+
+Ce choix est principalement motivé par :
+
+- sa prise en charge native par les navigateurs Web ;
+- son adéquation avec le mécanisme de requête-réponse retenu ;
+- la possibilité d'exprimer différentes opérations au moyen de méthodes HTTP ;
+- la disponibilité de codes de statut permettant de caractériser le résultat des requêtes.
+
+Dans les environnements distants, l'ensemble des échanges entre le client et le serveur doit utiliser HTTPS, y compris pour la consultation des contenus publics.
+
+L'utilisation de TLS permet notamment de garantir la confidentialité et l'intégrité des données échangées ainsi que l'authentification du serveur.
+
+### 8.4 Choix du format d'échange des données
+
+Les échanges entre l'application cliente et l'application serveur nécessitent un format permettant de représenter des données structurées, notamment les projets et leurs associations avec les catégories, les technologies et les ressources visuelles.
+
+Les formats considérés sont notamment CSV, XML et JSON.
+
+| Critère | CSV | XML | JSON |
+|---|---|---|---|
+| Représentation de données simples | Très adapté | Adapté | Adapté |
+| Représentation de données imbriquées | Peu adapté | Très adapté | Très adapté |
+| Concision des représentations structurées | Limitée | Modérée | Bonne |
+| Exploitation par une application Web | Possible | Adaptée | Très adaptée |
+
+Le format **JSON** est retenu pour les échanges de données structurées entre l'application cliente et l'application serveur.
+
+Ce choix est principalement justifié par :
+
+- sa capacité à représenter des objets et des collections ;
+- sa lisibilité ;
+- son indépendance vis-à-vis des langages de programmation ;
+- sa prise en charge native par JavaScript ;
+- son adéquation avec la structure des données manipulées par Fidel Portfolio.
+
+### 8.5 Analyse et choix du style d'API
+
+Le choix du protocole HTTP et du format JSON ne détermine pas à lui seul la manière dont les opérations proposées par l'application serveur doivent être organisées.
+
+Plusieurs approches sont envisageables pour définir l'interface de communication entre l'application cliente et l'application serveur.
+
+#### Approche REST
+
+REST (Representational State Transfer) constitue un style architectural reposant notamment sur l'identification des ressources et l'utilisation d'une interface uniforme.
+
+Dans le contexte d'une API HTTP, les ressources peuvent être identifiées par des URI et manipulées au moyen des méthodes HTTP.
+
+Cette approche correspond naturellement aux besoins de consultation et d'administration des projets de Fidel Portfolio.
+
+#### Approche RPC
+
+RPC (Remote Procedure Call) repose sur l'appel d'opérations exécutées par une application distante.
+
+Cette approche privilégie la représentation des traitements à exécuter plutôt que celle des ressources à manipuler.
+
+Elle pourrait répondre aux besoins de Fidel Portfolio, mais la V1 ne présente pas de besoins particuliers justifiant de privilégier une organisation orientée opérations.
+
+#### Approche GraphQL
+
+GraphQL permet au client de définir précisément les données qu'il souhaite obtenir à partir d'un schéma exposé par le serveur.
+
+Cette approche présente notamment un intérêt lorsque plusieurs applications clientes possèdent des besoins de consultation différents ou lorsque les structures de données à récupérer sont complexes.
+
+Les besoins de consultation de Fidel Portfolio restent relativement stables et ne justifient pas, pour la V1, les mécanismes supplémentaires associés à cette approche.
+
+#### Comparaison synthétique
+
+| Critère | REST | RPC | GraphQL |
+|---|---|---|---|
+| Organisation principale | Ressources | Opérations | Schéma de données |
+| Opérations CRUD | Très adapté | Adapté | Adapté |
+| Sélection dynamique des données | Possible avec mécanismes complémentaires | Possible avec mécanismes complémentaires | Native |
+| Exploitation de la sémantique HTTP | Directe | Variable | Limitée |
+| Adéquation aux besoins de la V1 | Très adaptée | Adaptée | Possible, mais non justifiée |
+
+#### Approche retenue
+
+Une **API HTTP orientée ressources, de style REST**, est retenue pour la V1 de Fidel Portfolio.
+
+Ce choix est principalement motivé par :
+
+- l'existence de ressources clairement identifiées ;
+- la nature des opérations de consultation et d'administration ;
+- l'utilisation de la sémantique des méthodes HTTP ;
+- la stabilité des besoins de consultation ;
+- l'absence de besoins justifiant une interface de sélection dynamique des données ;
+- la volonté de limiter la complexité de mise en œuvre et de maintenance.
+
+Les opérations exposées doivent distinguer les fonctionnalités publiques des fonctionnalités d'administration.
+
+Les visiteurs disposent uniquement des opérations nécessaires à la consultation des contenus publics. Les opérations de création, de modification et de suppression des projets sont réservées à l'administration et soumises à des contrôles d'authentification et d'autorisation côté serveur.
+
+### 8.6 Définition des contrats d'interface
+
+#### 8.6.1 Organisation des ressources exposées
+
+Les ressources exposées par l'API sont définies en fonction des besoins fonctionnels de l'application cliente et non directement à partir de la structure du modèle de données.
+
+La consultation détaillée d'un projet doit permettre de récupérer, au moyen d'une seule requête HTTP, les informations du projet ainsi que ses catégories, ses technologies et les références de ses ressources visuelles.
+
+Cette organisation vise à :
+
+- limiter le nombre d'échanges entre le client et le serveur ;
+- réduire les coûts associés aux communications réseau ;
+- simplifier la récupération des données côté client.
+
+Les représentations retournées doivent néanmoins être limitées aux données nécessaires à l'opération demandée.
+
+L'organisation des ressources exposées reste indépendante des mécanismes internes d'accès à la persistance.
+
+#### 8.6.2 Représentations des projets
+
+L'API distingue deux représentations d'un projet en fonction des besoins de consultation de l'application cliente :
+
+- une représentation synthétique, destinée à la consultation d'une collection de projets ;
+- une représentation détaillée, destinée à la consultation individuelle d'un projet.
+
+La représentation synthétique contient les informations nécessaires à l'affichage des projets ainsi qu'aux traitements de recherche et de filtrage réalisés côté client.
+
+Elle doit notamment contenir le titre, la description, les catégories et les technologies du projet afin de permettre l'exécution de ces traitements sans requête supplémentaire.
+
+La représentation détaillée contient les informations du projet, ses catégories, ses technologies ainsi que les références de ses ressources visuelles, dans les limites des droits d'accès du demandeur.
+
+Ces deux représentations correspondent à une même entité métier et ne constituent pas des modèles de persistance distincts.
+
+Leur contenu doit être adapté aux besoins fonctionnels et aux droits d'accès associés à l'interface publique ou administrative.
+
+La structure précise des représentations est définie dans les contrats d'interface de l'API.
+
+#### 8.6.3 Localisation des traitements de recherche et de filtrage
+
+Compte tenu du volume de données prévu pour la V1, les traitements de recherche et de filtrage des projets sont réalisés côté client.
+
+L'application cliente récupère les représentations synthétiques des projets auprès de l'application serveur.
+
+Les opérations de recherche et de filtrage sont ensuite réalisées localement sur les données récupérées, sans sollicitation supplémentaire du serveur pour chaque modification des critères.
+
+Ce choix est principalement motivé par :
+
+- le volume limité de projets prévu pour la V1 ;
+- la réduction du nombre de requêtes HTTP ;
+- l'amélioration de la réactivité de l'interface ;
+- la limitation des sollicitations de l'application serveur.
+
+Les performances de cette approche devront être vérifiées au regard des exigences définies dans les spécifications techniques.
+
+Une évolution vers des traitements côté serveur pourra être envisagée si le volume de données ou les besoins fonctionnels le justifient.
+
+#### 8.6.4 Séparation des interfaces publiques et administratives
+
+Les opérations exposées par l'API sont réparties en deux espaces de nommage distincts :
+
+- `/api/` pour les opérations publiques ;
+- `/api/admin/` pour les opérations d'administration.
+
+Cette séparation vise à améliorer la lisibilité de l'interface, à faciliter son organisation et à permettre l'application de règles de sécurité communes aux opérations administratives.
+
+Les opérations publiques permettent la consultation des contenus du portfolio sans authentification préalable.
+
+Les opérations administratives nécessitent une authentification valide et une autorisation appropriée.
+
+La séparation des chemins ne constitue pas un mécanisme de sécurité. Les contrôles d'accès doivent être réalisés côté serveur pour chaque opération protégée.
+
+#### 8.6.5 Gestion indépendante des ressources administratives
+
+Les projets, les catégories et les technologies disposent de leurs propres opérations de consultation, de création, de modification et de suppression.
+
+Cette organisation permet à l'administrateur de gérer les catégories et les technologies indépendamment des projets auxquels elles sont associées.
+
+Les catégories et les technologies existantes peuvent être sélectionnées lors de la création ou de la modification d'un projet.
+
+La modification d'une catégorie ou d'une technologie ne nécessite pas la modification individuelle des projets associés.
+
+La suppression d'une catégorie ou d'une technologie est interdite tant que celle-ci est référencée par au moins un projet.
+
+Ces opérations sont soumises aux contrôles d'authentification, d'autorisation, de validation des données et de respect des règles métier.
+
+#### 8.6.6 Gestion du profil professionnel
+
+Le profil professionnel constitue une ressource unique du portfolio.
+
+Sa consultation est accessible publiquement, tandis que sa modification est réservée à l'administration.
+
+L'administrateur doit pouvoir actualiser les informations du profil sans modification du code source ni redéploiement de l'application.
+
+Les opérations de création et de suppression du profil ne sont pas exposées par l'API.
+
+Les opérations de modification sont soumises aux contrôles d'authentification, d'autorisation et de validation des données.
+
+#### 8.6.7 Gestion des ressources visuelles
+
+L'administration permet d'associer des ressources visuelles aux projets selon deux modalités :
+
+- le téléversement d'une image vers un espace de stockage maîtrisé par l'application ;
+- le référencement d'une image hébergée sur un service externe.
+
+Une fonctionnalité de prévisualisation permet à l'administrateur de vérifier le rendu de l'image avant son enregistrement.
+
+Dans le cas d'une image externe, la prévisualisation et l'affichage public sont réalisés directement par le navigateur, sans téléchargement de l'image par l'application serveur.
+
+La base de données conserve les références des ressources visuelles et leurs métadonnées, indépendamment du mode d'hébergement retenu.
+
+Les URL externes doivent respecter les règles de validation et de sécurité définies par l'application.
+
+L'indisponibilité d'une ressource visuelle ne doit pas empêcher la consultation du projet auquel elle est associée.
+
+Les modalités de stockage des fichiers téléversés seront définies dans la section consacrée à l'architecture d'infrastructure.
+
+Les ressources visuelles disposent d'opérations de gestion spécifiques, indépendantes des opérations de modification du projet.
+
+Ces opérations permettent notamment :
+
+- la consultation des ressources visuelles associées à un projet ;
+- l'ajout d'une ressource visuelle ;
+- la modification de ses métadonnées ;
+- la modification de son ordre d'affichage ;
+- sa suppression.
+
+Chaque ressource visuelle reste rattachée à un projet unique.
+
+Le serveur doit vérifier l'existence du projet ainsi que l'appartenance de la ressource visuelle au projet concerné avant toute opération portant sur celle-ci.
+
+#### 8.6.8 Gestion du cycle de publication des projets
+
+La création d'un projet n'entraîne pas automatiquement sa publication.
+
+L'état de publication est représenté par le booléen `est_publie`, initialisé à `false` lors de la création d'un projet.
+
+Le client transmet explicitement l'état de publication souhaité au serveur. L'opération ne doit pas reposer sur une inversion automatique de l'état courant.
+
+Le serveur vérifie l'authentification, l'autorisation et le respect des règles métier avant d'appliquer la modification demandée.
+
+Lorsque l'état souhaité correspond déjà à l'état courant, l'opération autorisée est considérée comme réussie sans modification supplémentaire. Les opérations de publication et de dépublication sont ainsi conçues pour être idempotentes.
+
+L'API publique ne doit retourner que les projets publiés, y compris lors d'une consultation individuelle par identifiant.
+
+Toute demande publique concernant un projet inexistant ou non publié doit entraîner une réponse HTTP `404 Not Found` ne permettant pas de distinguer ces deux situations.
+
+Les ressources visuelles hébergées par l'application sont soumises aux mêmes règles de visibilité que le projet auquel elles sont associées.
+
+La publication et la dépublication n'entraînent aucune suppression des données du projet.
+
+L'état de publication du projet est indépendant du statut de son dépôt de code source.
+
+La gestion de la publication est exposée au moyen d'une ressource dédiée, distincte de la modification générale des informations du projet.
+
+L'endpoint `PUT /api/admin/projects/{id}/publication` permet de définir explicitement l'état de publication souhaité à partir du booléen `est_publie`.
+
+La modification générale d'un projet ne doit pas permettre de modifier directement son état de publication.
+
+Cette séparation permet d'isoler les règles métier et les contrôles associés aux opérations de publication et de dépublication.
+
+Lorsque l'opération de publication ou de dépublication réussit, le serveur retourne une réponse HTTP `204 No Content`, sans corps de réponse.
+
+Cette réponse est également retournée lorsque l'état demandé correspond déjà à l'état courant du projet et que les contrôles d'authentification, d'autorisation et de validation métier sont satisfaits.
+
+#### 8.6.9 Convention de modification partielle des projets
+
+La modification générale d'un projet existant repose sur la méthode HTTP `PATCH`, conformément à la [RFC 5789](https://www.rfc-editor.org/rfc/rfc5789.html).
+
+Le format JSON Merge Patch, défini par la [RFC 7396](https://www.rfc-editor.org/rfc/rfc7396.html), est retenu pour exprimer les modifications partielles demandées par le client.
+
+L'endpoint `PATCH /api/admin/projects/{id}` utilise le type de média `application/merge-patch+json`.
+
+Le document de modification doit être un objet JSON et ne doit contenir que des propriétés autorisées à être modifiées.
+
+Les conventions suivantes s'appliquent :
+
+- une propriété omise conserve sa valeur existante ;
+- une propriété scalaire renseignée remplace sa valeur existante ;
+- une propriété associée à la valeur `null` exprime une demande explicite de suppression ;
+- une propriété de type tableau renseignée remplace intégralement la collection existante.
+
+La suppression d'une propriété obligatoire doit être refusée.
+
+Les collections de catégories et de technologies doivent être systématiquement présentes dans la représentation détaillée d'un projet.
+
+Une collection de catégories vide doit être refusée, tandis qu'une collection de technologies vide permet de supprimer l'ensemble des associations technologiques du projet.
+
+La suppression de ces collections au moyen de la valeur `null` doit être refusée.
+
+La suppression explicite d'une information facultative est traduite dans le modèle de persistance selon les règles applicables à cette information.
+
+La modification du statut du dépôt ne doit pas entraîner automatiquement la suppression du lien associé. Lorsque cette suppression est nécessaire, elle doit être explicitement demandée dans le document de modification.
+
+Le serveur doit valider l'état final du projet résultant de l'application des modifications demandées aux données existantes.
+
+L'ensemble des modifications doit être appliqué de manière atomique, conformément aux règles transactionnelles définies au §7.11.
+
+Toute modification incompatible avec les règles métier doit entraîner une réponse HTTP `422 Unprocessable Content`, sans application partielle des modifications demandées.
+
+L'identifiant du projet et son état de publication ne peuvent pas être modifiés au moyen de cet endpoint.
+
+La gestion de la publication et celle des ressources visuelles restent assurées par leurs endpoints dédiés.
+
+### 8.7 Gestion des réponses HTTP
+
+L'API utilise les codes de statut HTTP pour indiquer le résultat du traitement des requêtes, conformément à leur sémantique définie dans la RFC 9110.
+
+#### 8.7.1 Type de média, syntaxe et validation du contenu
+
+Le serveur distingue les erreurs liées au type de média, à la syntaxe du document JSON et à la validation de son contenu.
+
+Le serveur retourne notamment :
+
+- `400 Bad Request` lorsque le contenu JSON présente une syntaxe incorrecte ;
+- `415 Unsupported Media Type` lorsque le type de média du contenu de la requête n'est pas pris en charge pour l'opération demandée ;
+- `422 Unprocessable Content` lorsque le contenu est syntaxiquement valide mais ne respecte pas les contraintes de validation attendues.
+
+Pour `PATCH /api/admin/projects/{id}`, un document envoyé avec `Content-Type: application/json` entraîne une réponse `415 Unsupported Media Type`. La [RFC 5789, §2.2](https://www.rfc-editor.org/rfc/rfc5789.html#section-2.2) recommande d'indiquer le format accepté dans cette réponse au moyen de l'en-tête `Accept-Patch: application/merge-patch+json`.
+
+Les données reçues font l'objet d'une validation stricte de leur type et de leurs valeurs.
+
+Aucune conversion implicite ne doit permettre d'accepter une valeur incompatible avec le type attendu.
+
+#### 8.7.2 Conflits métier
+
+Le serveur retourne une réponse HTTP `409 Conflict` lorsqu'une opération ne peut pas être exécutée en raison d'un conflit avec l'état actuel des ressources.
+
+Cette situation concerne notamment la tentative de suppression d'une catégorie ou d'une technologie encore associée à un ou plusieurs projets.
+
+La réponse doit fournir une information permettant au demandeur autorisé d'identifier la cause du conflit et, lorsque cela est possible, de le résoudre.
+
+Les informations retournées ne doivent pas exposer de détails techniques internes ni de données auxquelles le demandeur n'est pas autorisé à accéder.
+
+#### 8.7.3 Authentification et autorisation
+
+L'accès aux fonctionnalités protégées de l'API est soumis à des contrôles d'authentification et d'autorisation effectués par le serveur.
+
+Le serveur retourne :
+
+- `401 Unauthorized` lorsque le demandeur ne dispose pas d'informations d'authentification valides ;
+- `403 Forbidden` lorsque le demandeur est authentifié mais ne dispose pas des droits nécessaires à l'exécution de l'opération ;
+- `404 Not Found` lorsque la ressource demandée n'existe pas ou lorsque son existence ne doit pas être divulguée au demandeur.
+
+Toute réponse HTTP `401 Unauthorized` doit comporter un en-tête `WWW-Authenticate` adapté au mécanisme d'authentification retenu.
+
+Les contrôles d'authentification et d'autorisation générale doivent précéder toute divulgation d'informations relatives à l'existence des ressources protégées.
+
+Lorsque des contrôles d'autorisation spécifiques à une ressource sont nécessaires, ils doivent être effectués avant toute transmission de ses données ou exécution d'une opération sur celle-ci.
+
+Conformément aux règles de publication définies précédemment, l'API publique retourne une réponse `404 Not Found` identique pour un projet inexistant ou non publié.
+
+#### 8.7.4 Erreurs serveur et indisponibilité
+
+Le serveur distingue les défaillances internes inattendues des situations d'indisponibilité temporaire du service.
+
+Le serveur retourne :
+
+- `500 Internal Server Error` lorsqu'une défaillance interne inattendue empêche le traitement de la requête ;
+- `503 Service Unavailable` lorsqu'une indisponibilité temporaire identifiée empêche le traitement de la requête, notamment lorsqu'une dépendance indispensable est temporairement indisponible.
+
+Lorsque le délai d'indisponibilité peut être raisonnablement estimé, une réponse `503 Service Unavailable` peut comporter un en-tête `Retry-After`.
+
+Les informations techniques nécessaires au diagnostic des défaillances sont consignées dans les journaux du serveur, sans y exposer de secrets ni de données sensibles non nécessaires.
+
+Les réponses transmises au client contiennent un message générique et ne doivent pas divulguer de détails relatifs à l'implémentation interne, à la configuration ou aux exceptions applicatives.
+
+#### 8.7.5 Format des réponses d'erreur
+
+L'API adopte le format Problem Details défini par la RFC 9457 afin de fournir une représentation homogène et standardisée des erreurs.
+
+Les réponses d'erreur produites par l'application et comportant un corps utilisent le type de média `application/problem+json`.
+
+La convention applicative retient les attributs suivants :
+
+| Attribut | Caractère   | Responsabilité                                            |
+| -------- | ----------- | --------------------------------------------------------- |
+| `type`   | Obligatoire | Identifier le type de problème au moyen d'une URI stable. |
+| `title`  | Obligatoire | Fournir un résumé lisible du type de problème.            |
+| `status` | Obligatoire | Indiquer le code de statut HTTP associé à la réponse.     |
+| `detail` | Facultatif  | Fournir une explication contextualisée du problème.       |
+
+L'attribut `status` doit correspondre au code de statut HTTP émis par le serveur. Le serveur génère ces deux éléments à partir d'une même valeur.
+
+Le client utilise l'attribut `type` pour identifier les types de problèmes spécifiques à l'application. Les attributs `title` et `detail` sont destinés à la lecture humaine et ne doivent pas être utilisés comme identifiants dans les traitements automatisés.
+
+Les erreurs génériques ne nécessitant pas de sémantique supplémentaire peuvent utiliser le type `about:blank`.
+
+Les types de problèmes spécifiques à l'application doivent être documentés et leurs URI doivent rester stables.
+
+Les extensions du format Problem Details sont limitées aux besoins fonctionnels identifiés.
+
+L'attribut `instance` n'est pas retenu dans le périmètre initial de la V1.
+
+Les informations contenues dans les réponses d'erreur respectent les règles de confidentialité et de non-divulgation définies précédemment.
+
+#### 8.7.6 Restitution des erreurs de validation
+
+Lorsqu'une requête contient des données invalides, le serveur regroupe les erreurs de validation détectables indépendamment dans une seule réponse HTTP `422 Unprocessable Content`.
+
+Les validations dépendantes d'une donnée invalide peuvent être interrompues afin d'éviter la production d'erreurs en cascade.
+
+Le format Problem Details est complété par une extension `errors`, constituée d'un tableau non vide d'objets décrivant les erreurs de validation détectées.
+
+Chaque objet comporte les attributs suivants :
+
+| Attribut  | Caractère   | Responsabilité                                                   |
+| --------- | ----------- | ---------------------------------------------------------------- |
+| `detail`  | Obligatoire | Fournir une explication lisible de l'erreur de validation.       |
+| `pointer` | Facultatif  | Identifier le champ concerné dans le contenu JSON de la requête. |
+
+L'attribut `pointer` utilise la syntaxe de JSON Pointer sous forme de fragment d'URI, conformément à la RFC 6901.
+
+Lorsqu'un champ obligatoire est absent, le pointeur désigne l'emplacement attendu de ce champ, même si celui-ci ne peut pas être résolu dans le document JSON reçu.
+
+L'absence de l'attribut `pointer` indique une erreur de validation globale qui ne peut pas être associée à un champ particulier.
+
+Le client exploite ces informations pour présenter les erreurs à proximité des champs concernés ou dans une zone dédiée aux erreurs globales, tout en conservant les données déjà saisies.
+
+Une opération refusée pour cause d'erreur de validation ne doit entraîner aucune modification partielle des données persistées.
+
+
 
 ---
 

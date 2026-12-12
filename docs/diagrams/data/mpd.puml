@@ -13,8 +13,17 @@ entity "projet" as Projet {
   description : TEXT
   lien_demonstration : TEXT
   statut_depot : TEXT <<NOT NULL>>
+  est_publie : BOOLEAN <<NOT NULL, DEFAULT FALSE>>
   lien_depot : TEXT
 }
+
+note right of Projet
+  Contraintes CHECK :
+  - Valeurs autorisées de statut_depot
+  - Cohérence entre statut_depot et lien_depot
+
+  Voir §7.9 — Contraintes d'intégrité
+end note
 
 entity "categorie" as Categorie {
   * id_categorie : INTEGER <<PK, IDENTITY>>

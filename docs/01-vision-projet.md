@@ -7,7 +7,7 @@
 | Version | 1.1 |
 | Auteur | Fidel Nziengui Ateba |
 | Statut | Validé |
-| Dernière mise à jour | 26/08/2026 |
+| Dernière mise à jour | 12/12/2026 |
 
 ---
 
@@ -240,7 +240,7 @@ La première version du projet devra permettre :
 
 - authentifier le propriétaire du portfolio ;
 - consulter les projets administrables ;
-- ajouter, modifier et supprimer un projet ;
+- ajouter, modifier, publier, dépublier et supprimer un projet ;
 - conserver les données des projets de manière persistante ;
 - terminer la session d'administration.
 

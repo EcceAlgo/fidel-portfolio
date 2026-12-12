@@ -7,7 +7,7 @@
 | Version | 1.1 |
 | Auteur | Fidel Nziengui Ateba |
 | Statut | À valider |
-| Dernière mise à jour | 26/08/2026 |
+| Dernière mise à jour | 12/12/2026 |
 
 ---
 
@@ -67,6 +67,7 @@ Il porte notamment sur :
 - la consultation des projets depuis l'administration ;
 - l'ajout de projets ;
 - la modification de projets ;
+- la publication et la dépublication des projets ;
 - la suppression de projets ;
 - la persistance des données relatives aux projets.
 
@@ -144,6 +145,8 @@ Il peut notamment :
 - consulter les projets administrables ;
 - ajouter un projet ;
 - modifier les informations d'un projet ;
+- publier un projet ;
+- dépublier un projet sans le supprimer ;
 - supprimer un projet ;
 - gérer les informations nécessaires à sa présentation publique ;
 - se déconnecter de l'espace d'administration.
@@ -155,7 +158,7 @@ Il peut notamment :
 | Visiteur | Découvrir le profil, les compétences et les projets. | Non |
 | Recruteur / Responsable technique | Évaluer les compétences, réalisations et méthodes de travail. | Non |
 | Client potentiel | Évaluer les réalisations avant une éventuelle prise de contact. | Non |
-| Administrateur | Gérer les projets publiés dans le portfolio. | Oui |
+| Administrateur | Gérer les projets et leur publication dans le portfolio. | Oui |
 
 ---
 
@@ -181,7 +184,7 @@ La page d'accueil privilégie une présentation visuelle du profil. Les projets 
 
 ### 3.2 Consultation des projets
 
-Une page dédiée permet au visiteur de consulter l'ensemble des projets présentés dans le portfolio.
+Une page dédiée permet au visiteur de consulter l'ensemble des projets publiés dans le portfolio.
 
 Les projets sont affichés sous forme de cartes synthétiques.
 
@@ -251,7 +254,7 @@ Les catégories prévues pour la V1 comprennent notamment :
 
 Le filtrage permet de réduire la liste des projets affichés sans modifier leur contenu.
 
-Le visiteur doit pouvoir réinitialiser les filtres afin d'afficher de nouveau l'ensemble des projets.
+Le visiteur doit pouvoir réinitialiser les filtres afin d'afficher de nouveau l'ensemble des projets publiés.
 
 ### 3.6 Liens externes et ressources
 
@@ -322,7 +325,7 @@ Les animations ne doivent pas empêcher ou ralentir l'accès aux informations et
 | ID | Bloc fonctionnel | Fonction principale |
 |----|------------------|---------------------|
 | BF-001 | Accueil | Présenter le profil et orienter le visiteur vers les projets. |
-| BF-002 | Projets | Présenter l'ensemble des réalisations. |
+| BF-002 | Projets | Présenter l'ensemble des projets publiés. |
 | BF-003 | Consulter le détail d'un projet | Afficher les informations détaillées d'un projet ainsi que ses technologies, catégories, ressources visuelles et liens disponibles. |
 | BF-004 | Rechercher un projet | Permettre une recherche textuelle sur les projets à partir des informations pertinentes. |
 | BF-005 | Filtrage | Filtrer les projets selon leur catégorie. |
@@ -344,6 +347,8 @@ Il doit pouvoir :
 - consulter les projets existants ;
 - ajouter un nouveau projet ;
 - modifier un projet ;
+- publier un projet ;
+- dépublier un projet sans le supprimer ;
 - supprimer un projet ;
 - gérer les informations nécessaires à sa présentation.
 
@@ -392,7 +397,7 @@ Les parcours doivent rester simples et limiter le nombre d'actions nécessaires 
 
 **Acteur principal :** Visiteur
 
-**Précondition :** Le projet sélectionné existe et est accessible publiquement.
+**Précondition :** Le projet sélectionné doit exister et être publié.
 
 **Scénario nominal :**
 
@@ -431,7 +436,7 @@ Les résultats correspondant aux termes saisis sont affichés à l'utilisateur.
 
 Si aucun projet ne correspond à la recherche, un état explicite indique qu'aucun résultat n'a été trouvé.
 
-Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une nouvelle recherche ou de revenir à l'ensemble des projets.
+Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une nouvelle recherche ou de revenir à l'ensemble des projets publiés.
 
 ### 4.5 Filtrage des projets
 
@@ -448,7 +453,7 @@ Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une no
    - Autres.
 3. L'application affiche les projets correspondant au filtre sélectionné.
 4. Le visiteur peut consulter le détail d'un projet.
-5. Il peut réinitialiser le filtre afin d'afficher de nouveau l'ensemble des projets.
+5. Il peut réinitialiser le filtre afin d'afficher de nouveau l'ensemble des projets publiés.
 
 **Résultat attendu :** le visiteur peut cibler rapidement les réalisations correspondant au domaine qu'il souhaite évaluer.
 
@@ -513,10 +518,10 @@ Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une no
 4. L'administrateur renseigne les informations du projet.
 5. Il valide la création.
 6. L'application vérifie les données saisies.
-7. Si les données sont valides, le projet est enregistré.
+7. Si les données sont valides, le projet est enregistré en brouillon.
 8. L'application confirme la création du projet.
 
-**Résultat attendu :** le nouveau projet est enregistré et peut être présenté dans le portfolio.
+**Résultat attendu :** le nouveau projet est enregistré en brouillon et reste inaccessible aux visiteurs jusqu'à sa publication.
 
 
 
@@ -565,9 +570,9 @@ Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une no
 **Parcours :**
 
 1. L'administrateur authentifié accède à l'espace d'administration.
-2. L'application affiche la liste des projets existants.
+2. L'application affiche la liste des projets et indique pour chacun s'il est en brouillon ou publié.
 3. L'administrateur peut sélectionner un projet.
-4. Les actions de modification et de suppression sont accessibles pour les projets concernés.
+4. Les actions de modification, de suppression, de publication ou de dépublication sont accessibles selon l'état du projet.
 5. Une action permettant d'ajouter un nouveau projet est également disponible.
 
 **Résultat attendu :** l'administrateur dispose d'une vue lui permettant de gérer les projets existants et d'en créer de nouveaux.
@@ -599,7 +604,7 @@ Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une no
 | PU-006 | Prise de contact | Interface du portfolio | Ouverture du client de messagerie |
 | PU-007 | Changement de thème | Interface du portfolio | Application et mémorisation du thème choisi |
 | PU-008 | Authentification de l'administrateur | Page d'administration | Accès sécurisé à l'administration |
-| PU-009 | Ajout d'un projet | Administration | Création d'un nouveau projet |
+| PU-009 | Ajout d'un projet | Administration | Création d'un projet en brouillon |
 | PU-010 | Modification d'un projet | Administration | Mise à jour d'un projet existant |
 | PU-011 | Suppression d'un projet | Administration | Retrait d'un projet |
 | PU-012 | Consultation des projets administrables | Administration | Accès à la liste des projets à gérer |
@@ -640,7 +645,7 @@ afin de découvrir les réalisations disponibles.
 
 #### Critères d'acceptation
 
-- les projets disponibles sont présentés sous une forme permettant de les distinguer ;
+- les projets publiés sont présentés sous une forme permettant de les distinguer ;
 - chaque projet affiche au minimum son titre et ses catégories ;
 - la description peut être affichée lorsqu'elle est renseignée ;
 - les technologies associées peuvent être affichées lorsqu'elles existent ;
@@ -681,7 +686,7 @@ afin de consulter uniquement les réalisations appartenant à un domaine particu
 
 **En tant que visiteur**,  
 je veux pouvoir réinitialiser mes critères de recherche et de filtrage,  
-afin de retrouver l'ensemble des projets disponibles.
+afin de retrouver l'ensemble des projets publiés.
 
 
 
@@ -699,7 +704,7 @@ afin d'observer concrètement le résultat obtenu.
 je veux pouvoir accéder au dépôt public d'un projet lorsqu'il est disponible,  
 afin de consulter les ressources techniques rendues publiques.
 
-#### US-010 — Identifier un projet non public
+#### US-010 — Identifier un dépôt non public
 
 **En tant que visiteur**,  
 je veux être informé lorsqu'un dépôt ou le code d'un projet n'est pas public,  
@@ -799,7 +804,7 @@ afin de terminer ma session d'administration.
 | US-007 | Réinitialiser la recherche et les filtres | Visiteur | Haute |
 | US-008 | Accéder à une démonstration | Visiteur | Moyenne |
 | US-009 | Accéder au dépôt public | Visiteur | Haute |
-| US-010 | Identifier un projet non public | Visiteur | Haute |
+| US-010 | Identifier un dépôt non public | Visiteur | Haute |
 | US-011 | Accéder aux profils professionnels | Visiteur | Haute |
 | US-012 | Contacter le développeur | Visiteur | Haute |
 | US-013 | Changer de thème | Visiteur | Moyenne |
@@ -855,7 +860,7 @@ La page d'accueil ne présente pas directement une sélection de projets.
 
 #### SF-002 — Affichage des projets
 
-L'application doit permettre d'afficher les projets disponibles sous une forme synthétique.
+L'application doit permettre d'afficher uniquement les projets publiés sous une forme synthétique.
 
 Chaque projet présenté doit permettre au minimum d'identifier :
 
@@ -874,7 +879,7 @@ La sélection d'un projet doit permettre d'accéder à sa consultation détaill�
 
 #### SF-003 — Consultation détaillée d'un projet
 
-L'application doit permettre de consulter les informations détaillées d'un projet sélectionné.
+L'application doit permettre au visiteur de consulter les informations détaillées d'un projet publié.
 
 La vue détaillée doit permettre de présenter :
 
@@ -1126,7 +1131,7 @@ Les fonctionnalités d'administration ne doivent pas être accessibles à un uti
 | Objectif | Permettre à l'administrateur de gérer les projets. |
 | Acteur | Administrateur |
 | Priorité | Haute |
-| User Stories | US-016, US-020 |
+| User Stories | US-016, US-020, US-022 |
 
 Après authentification, l'administrateur doit pouvoir accéder à un espace dédié à la gestion des projets.
 
@@ -1134,9 +1139,20 @@ Cet espace doit permettre au minimum :
 
 - de consulter les projets existants ;
 - d'ajouter un projet ;
-- de sélectionner un projet à modifier ;
+- de publier un projet ;
+- de dépublier un projet ;
 - de sélectionner un projet à supprimer ;
 - de se déconnecter.
+
+Lorsqu'une opération administrative modifiant les données est en cours de traitement, l'application doit :
+
+- informer l'administrateur qu'un traitement est en cours ;
+- prévenir les soumissions multiples accidentelles d'une même opération depuis l'interface concernée ;
+- adapter les actions disponibles en fonction de l'état du traitement.
+
+Lorsque le résultat de l'opération est connu, l'interface doit présenter son résultat et permettre la poursuite des actions compatibles avec celui-ci.
+
+Lorsque le résultat de l'opération ne peut pas être déterminé, l'application doit mettre fin à l'état d'attente et appliquer le comportement défini par CP-019.
 
 ---
 
@@ -1151,11 +1167,15 @@ Cet espace doit permettre au minimum :
 
 L'administrateur doit pouvoir créer un projet en renseignant les informations nécessaires à sa présentation.
 
-Lorsqu'une ressource visuelle informative est ajoutée, une alternative textuelle doit pouvoir être renseignée. Le statut du dépôt doit également pouvoir être défini comme absent, public ou privé.
+Lorsqu'une ressource visuelle informative est ajoutée, une alternative textuelle doit pouvoir être renseignée.
+
+L'administrateur doit obligatoirement sélectionner le statut du dépôt parmi les valeurs absent, public ou privé. Aucune valeur ne doit être présélectionnée.
+
+Lorsque le statut sélectionné est public, le lien vers le dépôt ou la documentation externe doit être renseigné. Dans les autres cas, aucun lien ne doit être renseigné.
 
 Les informations obligatoires définies par les règles métier doivent être renseignées avant l'enregistrement.
 
-Si les données sont valides, le projet est enregistré de manière persistante.
+Si les données sont valides, l'application enregistre le projet en brouillon de manière persistante.
 
 Si les données sont invalides ou incomplètes, l'enregistrement doit être refusé et les erreurs doivent être signalées à l'administrateur.
 
@@ -1212,7 +1232,7 @@ L'espace d'administration doit afficher les projets existants.
 
 Chaque projet doit pouvoir être identifié suffisamment pour permettre à l'administrateur de sélectionner les actions de gestion correspondantes.
 
-L'administrateur doit pouvoir accéder aux actions de modification et de suppression depuis cette interface.
+L'administrateur doit pouvoir accéder aux actions de modification, de suppression, de publication et de dépublication depuis cette interface.
 
 ---
 
@@ -1244,13 +1264,16 @@ Tout projet enregistré dans le portfolio doit disposer des informations minimal
 Un projet doit au minimum :
 
 - comporter un titre ;
-- être associé à au moins une catégorie.
+- être associé à au moins une catégorie ;
+- disposer d'un statut de dépôt explicitement renseigné.
 
 La description d'un projet est facultative mais recommandée afin de permettre au visiteur de comprendre rapidement sa nature.
 
-Les technologies, les ressources visuelles, le lien vers une démonstration et le lien vers un dépôt sont facultatifs et peuvent être renseignés lorsqu'ils sont pertinents et disponibles.
+Les technologies, les ressources visuelles et le lien vers une démonstration sont facultatifs et peuvent être renseignés lorsqu'ils sont pertinents et disponibles.
 
-La V1 ne gère pas d'état brouillon distinct : tout projet enregistré avec succès est immédiatement disponible dans la partie publique du portfolio.
+Le lien vers un dépôt ou une documentation externe est obligatoire lorsque le statut du dépôt est public et doit être absent dans les autres cas.
+
+Tout nouveau projet est enregistré en brouillon. Il reste inaccessible aux visiteurs jusqu'à ce que l'administrateur le publie. La dépublication le remet en brouillon sans supprimer ses données.
 
 ---
 
@@ -1300,10 +1323,7 @@ Aucun lien permettant d'accéder à un dépôt privé ne doit être exposé publ
 
 #### RM-006 — Identification des ressources non publiques
 
-Lorsqu'un projet ou son code source ne peut pas être rendu public, cette situation peut être indiquée au visiteur à l'aide d'une mention telle que :
-
-- **« Dépôt privé »** ;
-- **« Code non public »**.
+Lorsque le dépôt d'un projet publié est privé, la fiche du projet peut afficher la mention **« Dépôt privé »** ou **« Code non public »**.
 
 Cette indication ne doit révéler aucune information confidentielle relative au projet.
 
@@ -1341,7 +1361,7 @@ Une action permettant de réinitialiser les critères doit être proposée.
 
 #### RM-010 — Réinitialisation des critères
 
-La réinitialisation de la recherche et des filtres doit permettre de revenir à l'affichage de l'ensemble des projets disponibles.
+La réinitialisation de la recherche et des filtres doit permettre de revenir à l'affichage de l'ensemble des projets publiés.
 
 ---
 
@@ -1380,7 +1400,7 @@ Le choix explicite du visiteur doit être privilégié lors des visites suivante
 
 #### RM-014 — Accès public
 
-Les contenus prévus dans la V1 du portfolio sont accessibles sans création de compte ni authentification.
+Les contenus et fonctionnalités publics du portfolio sont accessibles sans création de compte ni authentification. Seuls les projets publiés sont accessibles aux visiteurs.
 
 ---
 
@@ -1406,7 +1426,7 @@ Une adaptation de l'interface ne doit pas entraîner la suppression fonctionnell
 
 Les fonctionnalités d'administration sont réservées à un administrateur authentifié.
 
-Un utilisateur non authentifié ne doit pas pouvoir créer, modifier ou supprimer un projet.
+Un utilisateur non authentifié ou non autorisé ne doit pas pouvoir créer, modifier, publier, dépublier ou supprimer un projet.
 
 ---
 
@@ -1424,7 +1444,13 @@ Les données d'un projet doivent être validées avant leur enregistrement.
 
 Une donnée ne respectant pas les règles définies pour le projet doit empêcher la validation de l'opération concernée.
 
-Lorsque le statut du dépôt est **public**, un lien public doit être renseigné. Lorsque le statut est **absent** ou **privé**, aucun lien privé ne doit être conservé comme lien publiquement exposable.
+Le statut du dépôt doit obligatoirement correspondre à l'une des valeurs autorisées : **absent**, **public** ou **privé**.
+
+Lorsque le statut du dépôt est **public**, un lien public valide vers le dépôt ou la documentation externe doit être renseigné.
+
+Lorsque le statut du dépôt est **absent** ou **privé**, aucun lien associé au dépôt ne doit être renseigné.
+
+Toute incohérence entre le statut du dépôt et le lien associé doit entraîner le refus de l'opération de création ou de modification du projet.
 
 Toute ressource visuelle informative doit posséder une alternative textuelle décrivant son contenu ou sa fonction. Une alternative vide n'est admise que pour une ressource purement décorative.
 
@@ -1474,7 +1500,7 @@ Lorsqu'aucun projet ne correspond à la recherche ou aux filtres sélectionnés 
 - le message **« Aucun projet correspondant. »** doit être présenté ;
 - une action permettant de réinitialiser les critères doit être disponible.
 
-Après réinitialisation, l'ensemble des projets doit de nouveau être affiché.
+Après réinitialisation, l'ensemble des projets publiés doit de nouveau être affiché.
 
 ---
 
@@ -1482,7 +1508,7 @@ Après réinitialisation, l'ensemble des projets doit de nouveau être affiché.
 
 #### CP-002 — Champ de recherche vide
 
-Lorsque le champ de recherche est vide et qu'aucun filtre n'est actif, l'ensemble des projets disponibles doit être affiché.
+Lorsque le champ de recherche est vide et qu'aucun filtre n'est actif, l'ensemble des projets publiés doit être affiché.
 
 La suppression du contenu précédemment saisi dans le champ de recherche doit permettre de revenir à la liste correspondant aux éventuels filtres encore actifs.
 
@@ -1651,7 +1677,57 @@ Si le projet demandé n'existe plus au moment de sa suppression :
 
 ---
 
-### 8.17 Synthèse des cas particuliers
+### 8.17 Opération administrative fondée sur un état obsolète
+
+#### CP-017 — Projet modifié depuis sa consultation
+
+Lorsqu'une opération administrative portant sur un projet existant repose sur un état devenu obsolète à la suite d'une modification directe ou indirecte du projet :
+
+- l'opération demandée doit être refusée ;
+- les données précédemment enregistrées doivent être préservées ;
+- l'administrateur doit être informé que le projet a été modifié depuis sa consultation ;
+- les informations saisies localement et non enregistrées doivent être conservées lorsque cela est possible ;
+- l'administrateur doit pouvoir consulter l'état actualisé du projet ;
+- aucune nouvelle tentative d'exécution de l'opération refusée ne doit être effectuée automatiquement ;
+- l'administrateur doit pouvoir réexaminer et confirmer l'opération à partir de l'état actualisé du projet.
+
+Ce comportement s'applique à la modification et à la suppression d'un projet, à sa publication et à sa dépublication ainsi qu'aux opérations de gestion de ses ressources visuelles.
+
+---
+
+### 8.18 Échec de l'actualisation après une opération réussie
+
+#### CP-018 — Impossible d'actualiser un projet après une opération réussie
+
+Lorsqu'une opération administrative portant sur un projet réussit mais que la consultation nécessaire à l'actualisation de son état échoue :
+
+- la réussite de l'opération initiale doit être confirmée à l'administrateur ;
+- l'administrateur doit être informé de l'échec de l'actualisation ;
+- les éventuelles informations saisies localement et non enregistrées doivent être conservées lorsque cela est possible ;
+- les opérations nécessitant un état actualisé du projet doivent être suspendues jusqu'à la réussite de son actualisation ;
+- l'administrateur doit pouvoir renouveler la consultation du projet ;
+- l'opération initiale ne doit pas être réexécutée automatiquement.
+
+Ce comportement s'applique aux opérations administratives réussies nécessitant une nouvelle consultation d'un projet encore existant.
+
+---
+
+### 8.19 Résultat incertain d'une opération administrative
+
+#### CP-019 — Impossible de déterminer le résultat d'une opération administrative
+
+Lorsque l'application ne dispose pas des informations nécessaires pour déterminer si une opération administrative a réussi ou échoué :
+
+- l'administrateur doit être informé du caractère incertain du résultat de l'opération ;
+- l'opération ne doit être présentée ni comme réussie ni comme échouée ;
+- les informations saisies localement doivent être conservées lorsque cela est possible ;
+- l'administrateur doit pouvoir consulter l'état actualisé des données concernées ;
+- aucune réexécution automatique susceptible de provoquer un doublon ou une modification non souhaitée ne doit être effectuée ;
+- lorsque le résultat de l'opération initiale ne peut pas être établi, cette incertitude doit être signalée à l'administrateur avant toute nouvelle tentative.
+
+---
+
+### 8.20 Synthèse des cas particuliers
 
 | ID | Situation | Comportement attendu |
 |----|-----------|----------------------|
@@ -1671,6 +1747,9 @@ Si le projet demandé n'existe plus au moment de sa suppression :
 | CP-014 | Échec d'enregistrement | Informer l'administrateur sans altérer les données existantes |
 | CP-015 | Projet à modifier introuvable | Refuser la modification et informer l'administrateur |
 | CP-016 | Projet à supprimer introuvable | Ne pas effectuer de suppression supplémentaire et actualiser la liste |
+| CP-017 | Projet modifié depuis sa consultation | Refuser l'opération, préserver les saisies et permettre un réexamen de l'état actualisé |
+| CP-018 | Échec de l'actualisation après une opération réussie | Confirmer la réussite de l'opération et permettre une nouvelle consultation avant de poursuivre |
+| CP-019 | Résultat incertain d'une opération administrative | Signaler l'incertitude, permettre la vérification des données et prévenir les réexécutions non maîtrisées |
 
 ---
 
