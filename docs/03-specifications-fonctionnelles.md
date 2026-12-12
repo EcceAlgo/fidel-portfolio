@@ -1144,6 +1144,16 @@ Cet espace doit permettre au minimum :
 - de sélectionner un projet à supprimer ;
 - de se déconnecter.
 
+Lorsqu'une opération administrative modifiant les données est en cours de traitement, l'application doit :
+
+- informer l'administrateur qu'un traitement est en cours ;
+- prévenir les soumissions multiples accidentelles d'une même opération depuis l'interface concernée ;
+- adapter les actions disponibles en fonction de l'état du traitement.
+
+Lorsque le résultat de l'opération est connu, l'interface doit présenter son résultat et permettre la poursuite des actions compatibles avec celui-ci.
+
+Lorsque le résultat de l'opération ne peut pas être déterminé, l'application doit mettre fin à l'état d'attente et appliquer le comportement défini par CP-019.
+
 ---
 
 #### SF-016 — Ajout d'un projet
@@ -1667,7 +1677,57 @@ Si le projet demandé n'existe plus au moment de sa suppression :
 
 ---
 
-### 8.17 Synthèse des cas particuliers
+### 8.17 Opération administrative fondée sur un état obsolète
+
+#### CP-017 — Projet modifié depuis sa consultation
+
+Lorsqu'une opération administrative portant sur un projet existant repose sur un état devenu obsolète à la suite d'une modification directe ou indirecte du projet :
+
+- l'opération demandée doit être refusée ;
+- les données précédemment enregistrées doivent être préservées ;
+- l'administrateur doit être informé que le projet a été modifié depuis sa consultation ;
+- les informations saisies localement et non enregistrées doivent être conservées lorsque cela est possible ;
+- l'administrateur doit pouvoir consulter l'état actualisé du projet ;
+- aucune nouvelle tentative d'exécution de l'opération refusée ne doit être effectuée automatiquement ;
+- l'administrateur doit pouvoir réexaminer et confirmer l'opération à partir de l'état actualisé du projet.
+
+Ce comportement s'applique à la modification et à la suppression d'un projet, à sa publication et à sa dépublication ainsi qu'aux opérations de gestion de ses ressources visuelles.
+
+---
+
+### 8.18 Échec de l'actualisation après une opération réussie
+
+#### CP-018 — Impossible d'actualiser un projet après une opération réussie
+
+Lorsqu'une opération administrative portant sur un projet réussit mais que la consultation nécessaire à l'actualisation de son état échoue :
+
+- la réussite de l'opération initiale doit être confirmée à l'administrateur ;
+- l'administrateur doit être informé de l'échec de l'actualisation ;
+- les éventuelles informations saisies localement et non enregistrées doivent être conservées lorsque cela est possible ;
+- les opérations nécessitant un état actualisé du projet doivent être suspendues jusqu'à la réussite de son actualisation ;
+- l'administrateur doit pouvoir renouveler la consultation du projet ;
+- l'opération initiale ne doit pas être réexécutée automatiquement.
+
+Ce comportement s'applique aux opérations administratives réussies nécessitant une nouvelle consultation d'un projet encore existant.
+
+---
+
+### 8.19 Résultat incertain d'une opération administrative
+
+#### CP-019 — Impossible de déterminer le résultat d'une opération administrative
+
+Lorsque l'application ne dispose pas des informations nécessaires pour déterminer si une opération administrative a réussi ou échoué :
+
+- l'administrateur doit être informé du caractère incertain du résultat de l'opération ;
+- l'opération ne doit être présentée ni comme réussie ni comme échouée ;
+- les informations saisies localement doivent être conservées lorsque cela est possible ;
+- l'administrateur doit pouvoir consulter l'état actualisé des données concernées ;
+- aucune réexécution automatique susceptible de provoquer un doublon ou une modification non souhaitée ne doit être effectuée ;
+- lorsque le résultat de l'opération initiale ne peut pas être établi, cette incertitude doit être signalée à l'administrateur avant toute nouvelle tentative.
+
+---
+
+### 8.20 Synthèse des cas particuliers
 
 | ID | Situation | Comportement attendu |
 |----|-----------|----------------------|
@@ -1687,6 +1747,9 @@ Si le projet demandé n'existe plus au moment de sa suppression :
 | CP-014 | Échec d'enregistrement | Informer l'administrateur sans altérer les données existantes |
 | CP-015 | Projet à modifier introuvable | Refuser la modification et informer l'administrateur |
 | CP-016 | Projet à supprimer introuvable | Ne pas effectuer de suppression supplémentaire et actualiser la liste |
+| CP-017 | Projet modifié depuis sa consultation | Refuser l'opération, préserver les saisies et permettre un réexamen de l'état actualisé |
+| CP-018 | Échec de l'actualisation après une opération réussie | Confirmer la réussite de l'opération et permettre une nouvelle consultation avant de poursuivre |
+| CP-019 | Résultat incertain d'une opération administrative | Signaler l'incertitude, permettre la vérification des données et prévenir les réexécutions non maîtrisées |
 
 ---
 

@@ -1521,6 +1521,25 @@ Les représentations retournées doivent néanmoins être limitées aux données
 
 L'organisation des ressources exposées reste indépendante des mécanismes internes d'accès à la persistance.
 
+#### 8.6.2 Représentations des projets
+
+L'API distingue deux représentations d'un projet en fonction des besoins de consultation de l'application cliente :
+
+- une représentation synthétique, destinée à la consultation d'une collection de projets ;
+- une représentation détaillée, destinée à la consultation individuelle d'un projet.
+
+La représentation synthétique contient les informations nécessaires à l'affichage des projets ainsi qu'aux traitements de recherche et de filtrage réalisés côté client.
+
+Elle doit notamment contenir le titre, la description, les catégories et les technologies du projet afin de permettre l'exécution de ces traitements sans requête supplémentaire.
+
+La représentation détaillée contient les informations du projet, ses catégories, ses technologies ainsi que les références de ses ressources visuelles, dans les limites des droits d'accès du demandeur.
+
+Ces deux représentations correspondent à une même entité métier et ne constituent pas des modèles de persistance distincts.
+
+Leur contenu doit être adapté aux besoins fonctionnels et aux droits d'accès associés à l'interface publique ou administrative.
+
+La structure précise des représentations est définie dans les contrats d'interface de l'API.
+
 #### 8.6.3 Localisation des traitements de recherche et de filtrage
 
 Compte tenu du volume de données prévu pour la V1, les traitements de recherche et de filtrage des projets sont réalisés côté client.

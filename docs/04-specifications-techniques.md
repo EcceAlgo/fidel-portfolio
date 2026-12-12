@@ -638,6 +638,22 @@ Elle doit notamment éviter :
 - les références vers des données inexistantes ;
 - les duplications non souhaitées lorsque celles-ci peuvent être évitées par le modèle retenu.
 
+Les opérations nécessitant plusieurs écritures transactionnelles doivent garantir leur atomicité. En cas d'échec, aucune modification transactionnelle partielle ne doit être conservée.
+
+La solution doit intégrer un mécanisme de contrôle de concurrence permettant de détecter les opérations administratives fondées sur un état obsolète d'un projet.
+
+Ce mécanisme doit garantir :
+
+- la prise en compte des modifications directes et indirectes affectant l'état d'un projet ;
+- la vérification de l'état attendu avant l'application des modifications demandées ;
+- la protection contre les modifications concurrentes susceptibles d'invalider cette vérification avant la validation de la transaction ;
+- le refus des opérations fondées sur un état obsolète, conformément au comportement défini par CP-017 ;
+- la préservation de la cohérence des données en cas d'opérations concurrentes portant sur plusieurs entités associées.
+
+Le contrôle de concurrence doit être assuré côté serveur et ne doit pas dépendre exclusivement des contrôles réalisés dans l'interface utilisateur.
+
+Les mécanismes transactionnels et de contrôle de concurrence retenus sont détaillés dans le document d'architecture.
+
 Les contraintes d'intégrité précises sont définies dans le modèle physique PostgreSQL et doivent être reproduites dans les migrations versionnées.
 
 
@@ -1889,6 +1905,22 @@ Cette vérification doit être réalisée aussi bien lors de la récupération d
 
 Lorsqu'un projet est inexistant ou non publié, le serveur doit retourner à la partie publique une réponse HTTP `404 Not Found` dont le contenu ne permet pas de distinguer ces deux situations.
 
+Dans le contexte de l'administration, la consultation détaillée d'un projet doit fournir les informations nécessaires à sa gestion ainsi que les validateurs nécessaires aux opérations soumises au contrôle de concurrence.
+
+Les informations retournées et l'ensemble des validateurs associés doivent correspondre à un même état cohérent des données persistées.
+
+Cette exigence concerne notamment :
+
+- les informations propres au projet ;
+- son état de publication ;
+- les catégories et technologies associées ;
+- les références et métadonnées des ressources visuelles ;
+- les validateurs des ressources administratives soumises au contrôle de concurrence.
+
+Une modification concurrente intervenant pendant la construction de la réponse ne doit pas entraîner la transmission de données et de validateurs correspondant à des états incompatibles.
+
+Les mécanismes permettant de garantir cette cohérence sont définis dans le document d'architecture.
+
 
 
 ### 12.4 Recherche et filtrage
@@ -1927,7 +1959,8 @@ Les opérations suivantes doivent être réservées à l'administrateur autoris�
 - modification d'un projet ;
 - publication d'un projet ;
 - dépublication d'un projet ;
-- suppression d'un projet.
+- suppression d'un projet ;
+- ajout, modification et suppression des ressources visuelles associées à un projet.
 
 La réception d'une demande de modification ne doit pas entraîner automatiquement son exécution.
 
@@ -1938,7 +1971,24 @@ Avant toute modification persistante, le système doit notamment vérifier :
 - la validité des données reçues ;
 - l'existence des ressources concernées lorsque cela est nécessaire.
 
+Les opérations administratives suivantes doivent être soumises à une précondition permettant de vérifier l'état attendu de la ressource ciblée :
 
+- la modification d'un projet existant ;
+- la suppression d'un projet ;
+- la publication et la dépublication d'un projet ;
+- l'ajout, la modification et la suppression d'une ressource visuelle associée à un projet.
+
+Pour chacune de ces opérations, le client doit transmettre un validateur correspondant à la ressource ciblée et à l'état sur lequel repose la demande.
+
+Le serveur doit vérifier systématiquement la correspondance entre le validateur transmis et le validateur courant de la ressource ciblée.
+
+L'absence de précondition ou l'utilisation d'un validateur ne correspondant pas à l'état courant de la ressource ciblée doit entraîner le refus de l'opération, sans application des modifications demandées.
+
+La vérification de la précondition et l'application des modifications doivent respecter les garanties de contrôle de concurrence définies au §5.6.
+
+La création d'un projet n'est pas soumise à cette exigence de précondition.
+
+Les modalités de transmission, de comparaison et de génération des validateurs ainsi que les réponses HTTP associées sont définies dans le document d'architecture.
 
 ### 12.6 Format des données échangées
 
