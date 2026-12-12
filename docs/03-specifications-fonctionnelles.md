@@ -1157,7 +1157,11 @@ Cet espace doit permettre au minimum :
 
 L'administrateur doit pouvoir créer un projet en renseignant les informations nécessaires à sa présentation.
 
-Lorsqu'une ressource visuelle informative est ajoutée, une alternative textuelle doit pouvoir être renseignée. Le statut du dépôt doit également pouvoir être défini comme absent, public ou privé.
+Lorsqu'une ressource visuelle informative est ajoutée, une alternative textuelle doit pouvoir être renseignée.
+
+L'administrateur doit obligatoirement sélectionner le statut du dépôt parmi les valeurs absent, public ou privé. Aucune valeur ne doit être présélectionnée.
+
+Lorsque le statut sélectionné est public, le lien vers le dépôt ou la documentation externe doit être renseigné. Dans les autres cas, aucun lien ne doit être renseigné.
 
 Les informations obligatoires définies par les règles métier doivent être renseignées avant l'enregistrement.
 
@@ -1250,11 +1254,14 @@ Tout projet enregistré dans le portfolio doit disposer des informations minimal
 Un projet doit au minimum :
 
 - comporter un titre ;
-- être associé à au moins une catégorie.
+- être associé à au moins une catégorie ;
+- disposer d'un statut de dépôt explicitement renseigné.
 
 La description d'un projet est facultative mais recommandée afin de permettre au visiteur de comprendre rapidement sa nature.
 
-Les technologies, les ressources visuelles, le lien vers une démonstration et le lien vers un dépôt sont facultatifs et peuvent être renseignés lorsqu'ils sont pertinents et disponibles.
+Les technologies, les ressources visuelles et le lien vers une démonstration sont facultatifs et peuvent être renseignés lorsqu'ils sont pertinents et disponibles.
+
+Le lien vers un dépôt ou une documentation externe est obligatoire lorsque le statut du dépôt est public et doit être absent dans les autres cas.
 
 Tout nouveau projet est enregistré en brouillon. Il reste inaccessible aux visiteurs jusqu'à ce que l'administrateur le publie. La dépublication le remet en brouillon sans supprimer ses données.
 
@@ -1427,7 +1434,13 @@ Les données d'un projet doivent être validées avant leur enregistrement.
 
 Une donnée ne respectant pas les règles définies pour le projet doit empêcher la validation de l'opération concernée.
 
-Lorsque le statut du dépôt est **public**, un lien public doit être renseigné. Lorsque le statut est **absent** ou **privé**, aucun lien privé ne doit être conservé comme lien publiquement exposable.
+Le statut du dépôt doit obligatoirement correspondre à l'une des valeurs autorisées : **absent**, **public** ou **privé**.
+
+Lorsque le statut du dépôt est **public**, un lien public valide vers le dépôt ou la documentation externe doit être renseigné.
+
+Lorsque le statut du dépôt est **absent** ou **privé**, aucun lien associé au dépôt ne doit être renseigné.
+
+Toute incohérence entre le statut du dépôt et le lien associé doit entraîner le refus de l'opération de création ou de modification du projet.
 
 Toute ressource visuelle informative doit posséder une alternative textuelle décrivant son contenu ou sa fonction. Une alternative vide n'est admise que pour une ressource purement décorative.
 

@@ -308,9 +308,10 @@ La première version de **Fidel Portfolio** sera considérée comme conforme au 
 | CA-015 | L'administrateur peut créer un projet et celui-ci est conservé par l'application. |
 | CA-016 | L'administrateur peut modifier les informations d'un projet existant et les modifications sont conservées. |
 | CA-017 | L'administrateur peut supprimer un projet existant. |
-| CA-018 | Tout projet enregistré avec succès est correctement affiché dans le portfolio. |
+| CA-018 | Tout projet publié est correctement affiché dans la partie publique du portfolio. Aucun projet non publié ne doit y être accessible. |
 | CA-019 | Les données invalides sont refusées lors de la gestion d'un projet. |
 | CA-020 | Les fonctionnalités essentielles sont utilisables au clavier et les contenus visuels informatifs disposent d'une alternative textuelle. |
+| CA-021 | L'administrateur peut publier et dépublier un projet. Sa disponibilité publique correspond à son état de publication et ses données sont conservées lors de ces opérations. |
 
 ---
 

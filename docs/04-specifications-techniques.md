@@ -528,12 +528,16 @@ Pour chaque projet, les données peuvent notamment comprendre :
 - un titre ;
 - une description ;
 - un éventuel lien vers une démonstration publique ;
-- un statut de dépôt parmi `ABSENT`, `PUBLIC` et `PRIVE` ;
+- un statut de dépôt obligatoire parmi `ABSENT`, `PUBLIC` et `PRIVE` ;
 - un indicateur booléen obligatoire `est_publie` ;
-- un éventuel lien vers un dépôt ou une documentation externe ;
+- un lien vers un dépôt ou une documentation externe, obligatoire lorsque le statut du dépôt est `PUBLIC` et absent dans les autres cas ;
 - les catégories associées ;
 - les technologies associées ;
 - les ressources visuelles associées.
+
+Le statut du dépôt, représenté par l'attribut `statut_depot`, doit être explicitement renseigné lors de la création d'un projet.
+
+Aucune valeur par défaut ne doit être appliquée par le serveur ou par la base de données en l'absence de cette information.
 
 Les informations détaillées relatives à la conception, à la réalisation, aux tests ou au déploiement d'un projet n'ont pas vocation à être systématiquement structurées et dupliquées dans le portfolio lorsqu'elles sont disponibles dans les ressources externes associées au projet.
 
@@ -604,7 +608,10 @@ La validation doit notamment permettre de vérifier :
 - la validité des valeurs ;
 - la cohérence entre les données associées ;
 - la validité des liens lorsqu'un format particulier est attendu ;
-- la cohérence entre le statut du dépôt et la présence de son lien ;
+- la présence explicite du statut du dépôt lors de la création d'un projet ;
+- la conformité du statut du dépôt à l'une des valeurs autorisées : `ABSENT`, `PUBLIC` ou `PRIVE` ;
+- la présence d'un lien valide lorsque le statut du dépôt est `PUBLIC` ;
+- l'absence de lien associé au dépôt lorsque son statut est `ABSENT` ou `PRIVE` ;
 - le type booléen de la valeur demandée pour `est_publie` lors d'une publication ou d'une dépublication ;
 - le respect des transitions autorisées entre brouillon et projet publié ;
 - le respect des règles métier applicables aux opérations de publication et de dépublication ;
@@ -613,6 +620,10 @@ La validation doit notamment permettre de vérifier :
 Une donnée invalide ne doit pas être enregistrée comme une donnée valide.
 
 La validation ne doit pas reposer uniquement sur les contrôles réalisés dans l'interface utilisateur lorsqu'une opération peut être exécutée autrement.
+
+Lors d'une modification partielle d'un projet, le serveur doit valider l'état final résultant de l'application des modifications demandées aux données existantes.
+
+Toute incohérence entre le statut du dépôt et le lien associé doit entraîner le refus de l'opération, sans modification des données précédemment persistées.
 
 
 
