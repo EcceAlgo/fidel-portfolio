@@ -1279,6 +1279,73 @@ Les évolutions ultérieures du schéma doivent être réalisées au travers de 
 
 Les fichiers d'implémentation du schéma sont conservés avec les artefacts d'infrastructure de l'application.
 
+## 8. Communication entre les composants
+
+### 8.1 Identification des besoins de communication
+
+L'architecture retenue pour **Fidel Portfolio** nécessite des échanges entre plusieurs composants afin de permettre la consultation, le traitement et la modification des données.
+
+Deux principaux échanges sont identifiés :
+
+- les échanges entre l'application cliente et l'application serveur ;
+- les échanges entre l'application serveur et le système de persistance.
+
+Les échanges entre l'application cliente et l'application serveur doivent notamment permettre :
+
+- la consultation des informations publiques du portfolio ;
+- la consultation, la recherche et le filtrage des projets ;
+- la transmission des demandes d'authentification ;
+- l'exécution des opérations d'administration ;
+- la transmission des résultats des traitements et des éventuelles erreurs.
+
+### 8.2 Choix du mode de communication
+
+Les fonctionnalités prévues pour la V1 ne nécessitent pas la transmission instantanée des modifications effectuées sur les données vers les visiteurs.
+
+Un mécanisme de communication fondé sur le principe de **requête-réponse** est donc retenu.
+
+L'application cliente formule une demande à destination de l'application serveur, qui réalise les traitements nécessaires et retourne une réponse.
+
+Les mécanismes de communication en temps réel ne sont pas retenus pour la V1, en l'absence de besoins fonctionnels justifiant leur mise en œuvre.
+
+### 8.3 Choix du protocole de communication
+
+Le protocole HTTP est retenu pour les échanges entre l'application cliente et l'application serveur.
+
+Ce choix est principalement motivé par :
+
+- sa prise en charge native par les navigateurs Web ;
+- son adéquation avec le mécanisme de requête-réponse retenu ;
+- la possibilité d'exprimer différentes opérations au moyen de méthodes HTTP ;
+- la disponibilité de codes de statut permettant de caractériser le résultat des requêtes.
+
+Dans les environnements distants, l'ensemble des échanges entre le client et le serveur doit utiliser HTTPS, y compris pour la consultation des contenus publics.
+
+L'utilisation de TLS permet notamment de garantir la confidentialité et l'intégrité des données échangées ainsi que l'authentification du serveur.
+
+### 8.4 Choix du format d'échange des données
+
+Les échanges entre l'application cliente et l'application serveur nécessitent un format permettant de représenter des données structurées, notamment les projets et leurs associations avec les catégories, les technologies et les ressources visuelles.
+
+Les formats considérés sont notamment CSV, XML et JSON.
+
+| Critère | CSV | XML | JSON |
+|---|---|---|---|
+| Représentation de données simples | Très adapté | Adapté | Adapté |
+| Représentation de données imbriquées | Peu adapté | Très adapté | Très adapté |
+| Concision des représentations structurées | Limitée | Modérée | Bonne |
+| Exploitation par une application Web | Possible | Adaptée | Très adaptée |
+
+Le format **JSON** est retenu pour les échanges de données structurées entre l'application cliente et l'application serveur.
+
+Ce choix est principalement justifié par :
+
+- sa capacité à représenter des objets et des collections ;
+- sa lisibilité ;
+- son indépendance vis-à-vis des langages de programmation ;
+- sa prise en charge native par JavaScript ;
+- son adéquation avec la structure des données manipulées par Fidel Portfolio.
+
 ---
 
 ## 13. Documents liés
