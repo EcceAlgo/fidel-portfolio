@@ -7,7 +7,7 @@
 | Version | 1.1 |
 | Auteur | Fidel Nziengui Ateba |
 | Statut | À valider |
-| Dernière mise à jour | 26/08/2026 |
+| Dernière mise à jour | 12/12/2026 |
 
 ---
 
@@ -606,7 +606,7 @@ La validation ne doit pas reposer uniquement sur les contrôles réalisés dans 
 
 ### 5.6 Intégrité et cohérence des données
 
-La solution doit préserver la cohérence des données pendant les opérations de création, de modification et de suppression.
+La solution doit préserver la cohérence des données pendant les opérations de création, de modification, de publication, de dépublication et de suppression.
 
 Elle doit notamment éviter :
 
@@ -642,6 +642,16 @@ Chaque ressource visuelle doit disposer d'une alternative textuelle. Une valeur 
 Le mécanisme de stockage des fichiers ne doit pas être confondu avec le stockage des informations permettant de les référencer.
 
 Le mode de stockage, d'accès et de gestion de ces ressources sera défini en fonction de l'architecture et de la solution d'hébergement retenues.
+
+Les ressources visuelles hébergées par l'application sont soumises aux mêmes règles de visibilité que le projet auquel elles sont associées.
+
+Le serveur doit vérifier les droits d'accès du demandeur ainsi que le statut de publication du projet avant de transmettre une ressource visuelle.
+
+L'accès direct aux fichiers ne doit pas permettre de contourner ces contrôles.
+
+Pour les ressources hébergées par des services externes, l'application contrôle uniquement la diffusion de leurs références. Leur accessibilité reste sous la responsabilité du service d'hébergement externe.
+
+La dépublication d'un projet doit empêcher tout nouvel accès public à ses ressources visuelles hébergées par l'application, sans garantir la suppression des copies précédemment obtenues par les visiteurs.
 
 
 
@@ -1802,13 +1812,15 @@ L'architecture devra identifier les échanges nécessaires entre les différents
 
 Ces échanges pourront notamment concerner :
 
-- la récupération de l'ensemble des projets enregistrés pour la partie publique ;
-- la récupération du détail d'un projet ;
-- la recherche et le filtrage des projets ;
+- la récupération de l'ensemble des projets publiés pour la partie publique ;
+- la récupération du détail d'un projet publié pour la partie publique ;
+- la recherche et le filtrage des projets publiés ;
 - l'authentification de l'administrateur ;
-- la consultation des projets depuis l'administration ;
+- la consultation des projets depuis l'administration, indépendamment de leur statut de publication ;
 - la création d'un projet ;
 - la modification d'un projet ;
+- la publication d'un projet ;
+- la dépublication d'un projet ;
 - la suppression d'un projet ;
 - l'accès aux données persistées ;
 - les éventuelles interactions avec des services externes.
@@ -1841,18 +1853,28 @@ Le mécanisme d'échange retenu doit permettre à la partie publique de récupé
 
 Il doit notamment permettre :
 
-- d'obtenir la liste des projets enregistrés ;
+- d'obtenir la liste des projets publiés ;
 - d'obtenir les informations nécessaires aux cartes de présentation ;
-- d'obtenir le détail d'un projet ;
+- d'obtenir le détail d'un projet publié ;
 - d'obtenir les catégories et technologies associées lorsque cela est nécessaire.
 
 Les données retournées doivent être limitées aux informations utiles au contexte de consultation.
+
+Le serveur doit vérifier le statut de publication des projets avant de transmettre leurs données à la partie publique.
+
+Cette vérification doit être réalisée aussi bien lors de la récupération de la liste des projets que lors de la consultation individuelle d'un projet.
+
+Lorsqu'un projet est inexistant ou non publié, le serveur doit retourner à la partie publique une réponse HTTP `404 Not Found` dont le contenu ne permet pas de distinguer ces deux situations.
 
 
 
 ### 12.4 Recherche et filtrage
 
 Les mécanismes d'échange doivent permettre de répondre aux besoins de recherche et de filtrage définis dans les spécifications fonctionnelles.
+
+Dans la partie publique, la recherche et le filtrage doivent porter exclusivement sur les projets publiés.
+
+Les projets non publiés ne doivent pas être transmis au client public, indépendamment du mécanisme de recherche et de filtrage retenu.
 
 Selon l'architecture et le volume de données retenus, la recherche et le filtrage pourront être réalisés :
 
@@ -1877,8 +1899,11 @@ Les échanges permettant de modifier les données doivent être protégés.
 
 Les opérations suivantes doivent être réservées à l'administrateur autorisé :
 
+- consultation des projets indépendamment de leur statut de publication ;
 - création d'un projet ;
 - modification d'un projet ;
+- publication d'un projet ;
+- dépublication d'un projet ;
 - suppression d'un projet.
 
 La réception d'une demande de modification ne doit pas entraîner automatiquement son exécution.

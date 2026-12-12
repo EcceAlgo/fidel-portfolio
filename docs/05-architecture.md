@@ -7,7 +7,7 @@
 | Version | 1.1 |
 | Auteur | Fidel Nziengui Ateba |
 | Statut | À valider |
-| Dernière mise à jour | 26/08/2026 |
+| Dernière mise à jour | 12/12/2026 |
 
 ---
 
@@ -1345,6 +1345,195 @@ Ce choix est principalement justifié par :
 - son indépendance vis-à-vis des langages de programmation ;
 - sa prise en charge native par JavaScript ;
 - son adéquation avec la structure des données manipulées par Fidel Portfolio.
+
+### 8.5 Analyse et choix du style d'API
+
+Le choix du protocole HTTP et du format JSON ne détermine pas à lui seul la manière dont les opérations proposées par l'application serveur doivent être organisées.
+
+Plusieurs approches sont envisageables pour définir l'interface de communication entre l'application cliente et l'application serveur.
+
+#### Approche REST
+
+REST (Representational State Transfer) constitue un style architectural reposant notamment sur l'identification des ressources et l'utilisation d'une interface uniforme.
+
+Dans le contexte d'une API HTTP, les ressources peuvent être identifiées par des URI et manipulées au moyen des méthodes HTTP.
+
+Cette approche correspond naturellement aux besoins de consultation et d'administration des projets de Fidel Portfolio.
+
+#### Approche RPC
+
+RPC (Remote Procedure Call) repose sur l'appel d'opérations exécutées par une application distante.
+
+Cette approche privilégie la représentation des traitements à exécuter plutôt que celle des ressources à manipuler.
+
+Elle pourrait répondre aux besoins de Fidel Portfolio, mais la V1 ne présente pas de besoins particuliers justifiant de privilégier une organisation orientée opérations.
+
+#### Approche GraphQL
+
+GraphQL permet au client de définir précisément les données qu'il souhaite obtenir à partir d'un schéma exposé par le serveur.
+
+Cette approche présente notamment un intérêt lorsque plusieurs applications clientes possèdent des besoins de consultation différents ou lorsque les structures de données à récupérer sont complexes.
+
+Les besoins de consultation de Fidel Portfolio restent relativement stables et ne justifient pas, pour la V1, les mécanismes supplémentaires associés à cette approche.
+
+#### Comparaison synthétique
+
+| Critère | REST | RPC | GraphQL |
+|---|---|---|---|
+| Organisation principale | Ressources | Opérations | Schéma de données |
+| Opérations CRUD | Très adapté | Adapté | Adapté |
+| Sélection dynamique des données | Possible avec mécanismes complémentaires | Possible avec mécanismes complémentaires | Native |
+| Exploitation de la sémantique HTTP | Directe | Variable | Limitée |
+| Adéquation aux besoins de la V1 | Très adaptée | Adaptée | Possible, mais non justifiée |
+
+#### Approche retenue
+
+Une **API HTTP orientée ressources, de style REST**, est retenue pour la V1 de Fidel Portfolio.
+
+Ce choix est principalement motivé par :
+
+- l'existence de ressources clairement identifiées ;
+- la nature des opérations de consultation et d'administration ;
+- l'utilisation de la sémantique des méthodes HTTP ;
+- la stabilité des besoins de consultation ;
+- l'absence de besoins justifiant une interface de sélection dynamique des données ;
+- la volonté de limiter la complexité de mise en œuvre et de maintenance.
+
+Les opérations exposées doivent distinguer les fonctionnalités publiques des fonctionnalités d'administration.
+
+Les visiteurs disposent uniquement des opérations nécessaires à la consultation des contenus publics. Les opérations de création, de modification et de suppression des projets sont réservées à l'administration et soumises à des contrôles d'authentification et d'autorisation côté serveur.
+
+### 8.6 Définition des contrats d'interface
+
+#### 8.6.1 Organisation des ressources exposées
+
+Les ressources exposées par l'API sont définies en fonction des besoins fonctionnels de l'application cliente et non directement à partir de la structure du modèle de données.
+
+La consultation détaillée d'un projet doit permettre de récupérer, au moyen d'une seule requête HTTP, les informations du projet ainsi que ses catégories, ses technologies et les références de ses ressources visuelles.
+
+Cette organisation vise à :
+
+- limiter le nombre d'échanges entre le client et le serveur ;
+- réduire les coûts associés aux communications réseau ;
+- simplifier la récupération des données côté client.
+
+Les représentations retournées doivent néanmoins être limitées aux données nécessaires à l'opération demandée.
+
+L'organisation des ressources exposées reste indépendante des mécanismes internes d'accès à la persistance.
+
+#### 8.6.3 Localisation des traitements de recherche et de filtrage
+
+Compte tenu du volume de données prévu pour la V1, les traitements de recherche et de filtrage des projets sont réalisés côté client.
+
+L'application cliente récupère les représentations synthétiques des projets auprès de l'application serveur.
+
+Les opérations de recherche et de filtrage sont ensuite réalisées localement sur les données récupérées, sans sollicitation supplémentaire du serveur pour chaque modification des critères.
+
+Ce choix est principalement motivé par :
+
+- le volume limité de projets prévu pour la V1 ;
+- la réduction du nombre de requêtes HTTP ;
+- l'amélioration de la réactivité de l'interface ;
+- la limitation des sollicitations de l'application serveur.
+
+Les performances de cette approche devront être vérifiées au regard des exigences définies dans les spécifications techniques.
+
+Une évolution vers des traitements côté serveur pourra être envisagée si le volume de données ou les besoins fonctionnels le justifient.
+
+#### 8.6.4 Séparation des interfaces publiques et administratives
+
+Les opérations exposées par l'API sont réparties en deux espaces de nommage distincts :
+
+- `/api/` pour les opérations publiques ;
+- `/api/admin/` pour les opérations d'administration.
+
+Cette séparation vise à améliorer la lisibilité de l'interface, à faciliter son organisation et à permettre l'application de règles de sécurité communes aux opérations administratives.
+
+Les opérations publiques permettent la consultation des contenus du portfolio sans authentification préalable.
+
+Les opérations administratives nécessitent une authentification valide et une autorisation appropriée.
+
+La séparation des chemins ne constitue pas un mécanisme de sécurité. Les contrôles d'accès doivent être réalisés côté serveur pour chaque opération protégée.
+
+#### 8.6.5 Gestion indépendante des ressources administratives
+
+Les projets, les catégories et les technologies disposent de leurs propres opérations de consultation, de création, de modification et de suppression.
+
+Cette organisation permet à l'administrateur de gérer les catégories et les technologies indépendamment des projets auxquels elles sont associées.
+
+Les catégories et les technologies existantes peuvent être sélectionnées lors de la création ou de la modification d'un projet.
+
+La modification d'une catégorie ou d'une technologie ne nécessite pas la modification individuelle des projets associés.
+
+La suppression d'une catégorie ou d'une technologie est interdite tant que celle-ci est référencée par au moins un projet.
+
+Ces opérations sont soumises aux contrôles d'authentification, d'autorisation, de validation des données et de respect des règles métier.
+
+#### 8.6.6 Gestion du profil professionnel
+
+Le profil professionnel constitue une ressource unique du portfolio.
+
+Sa consultation est accessible publiquement, tandis que sa modification est réservée à l'administration.
+
+L'administrateur doit pouvoir actualiser les informations du profil sans modification du code source ni redéploiement de l'application.
+
+Les opérations de création et de suppression du profil ne sont pas exposées par l'API.
+
+Les opérations de modification sont soumises aux contrôles d'authentification, d'autorisation et de validation des données.
+
+#### 8.6.7 Gestion des ressources visuelles
+
+L'administration permet d'associer des ressources visuelles aux projets selon deux modalités :
+
+- le téléversement d'une image vers un espace de stockage maîtrisé par l'application ;
+- le référencement d'une image hébergée sur un service externe.
+
+Une fonctionnalité de prévisualisation permet à l'administrateur de vérifier le rendu de l'image avant son enregistrement.
+
+Dans le cas d'une image externe, la prévisualisation et l'affichage public sont réalisés directement par le navigateur, sans téléchargement de l'image par l'application serveur.
+
+La base de données conserve les références des ressources visuelles et leurs métadonnées, indépendamment du mode d'hébergement retenu.
+
+Les URL externes doivent respecter les règles de validation et de sécurité définies par l'application.
+
+L'indisponibilité d'une ressource visuelle ne doit pas empêcher la consultation du projet auquel elle est associée.
+
+Les modalités de stockage des fichiers téléversés seront définies dans la section consacrée à l'architecture d'infrastructure.
+
+Les ressources visuelles disposent d'opérations de gestion spécifiques, indépendantes des opérations de modification du projet.
+
+Ces opérations permettent notamment :
+
+- la consultation des ressources visuelles associées à un projet ;
+- l'ajout d'une ressource visuelle ;
+- la modification de ses métadonnées ;
+- la modification de son ordre d'affichage ;
+- sa suppression.
+
+Chaque ressource visuelle reste rattachée à un projet unique.
+
+Le serveur doit vérifier l'existence du projet ainsi que l'appartenance de la ressource visuelle au projet concerné avant toute opération portant sur celle-ci.
+
+#### 8.6.8 Gestion du cycle de publication des projets
+
+La création d'un projet n'entraîne pas automatiquement sa publication.
+
+Chaque projet possède un statut de publication pouvant prendre deux valeurs :
+
+- `BROUILLON` : projet accessible uniquement depuis l'administration ;
+- `PUBLIE` : projet accessible publiquement.
+
+Tout nouveau projet est initialisé à l'état `BROUILLON`.
+
+L'administrateur peut publier ou dépublier un projet sans entraîner sa suppression ni la perte de ses données.
+
+Les opérations de publication et de dépublication sont soumises aux contrôles d'authentification, d'autorisation et de respect des règles métier.
+
+L'API publique ne doit retourner que les projets publiés, y compris lors d'une consultation individuelle par identifiant.
+
+Le statut de publication du projet est indépendant du statut de visibilité de son dépôt de code source.
+
+
 
 ---
 

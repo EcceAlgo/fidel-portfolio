@@ -7,7 +7,7 @@
 | Version | 1.1 |
 | Auteur | Fidel Nziengui Ateba |
 | Statut | Validé |
-| Dernière mise à jour | 26/08/2026 |
+| Dernière mise à jour | 12/12/2026 |
 
 ---
 
@@ -50,7 +50,7 @@ Les besoins présentés dans ce document serviront de base à la rédaction des 
 | Client potentiel | Externe | Évalue les réalisations avant une éventuelle collaboration. |
 | Visiteur | Externe | Consulte le portfolio afin de découvrir le parcours et les projets. |
 | Testeur | Interne | Vérifie le bon fonctionnement et la qualité de l'application. |
-| Administrateur | Interne | Gère les projets publiés dans le portfolio via un espace d'administration sécurisé. |
+| Administrateur | Interne | Gère les projets et leur publication dans le portfolio via un espace d'administration sécurisé. |
 
 Les besoins identifiés ont été regroupés en trois catégories :
 
@@ -81,7 +81,7 @@ Les besoins identifiés ont été regroupés en trois catégories :
 | BU-004 | Comprendre la démarche d'ingénierie mise en œuvre. | Évaluer la méthode de travail et la rigueur. | Haute |
 | BU-005 | Contacter facilement le développeur. | Faciliter la prise de contact. | Haute |
 | BU-006 | Accéder rapidement aux informations essentielles. | Réduire le temps nécessaire à l'évaluation du profil. | Haute |
-| BU-007 | Gérer les projets depuis un espace d'administration sécurisé. | Permettre au propriétaire du portfolio d'ajouter, modifier et supprimer les projets sans modifier directement le code source. | Haute |
+| BU-007 | Gérer les projets depuis un espace d'administration sécurisé. | Permettre au propriétaire du portfolio d'ajouter, modifier, publier, dépublier et supprimer les projets sans modifier directement le code source. | Haute |
 
 ---
 

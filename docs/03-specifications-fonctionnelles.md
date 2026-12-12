@@ -7,7 +7,7 @@
 | Version | 1.1 |
 | Auteur | Fidel Nziengui Ateba |
 | Statut | À valider |
-| Dernière mise à jour | 26/08/2026 |
+| Dernière mise à jour | 12/12/2026 |
 
 ---
 
@@ -67,6 +67,7 @@ Il porte notamment sur :
 - la consultation des projets depuis l'administration ;
 - l'ajout de projets ;
 - la modification de projets ;
+- la publication et la dépublication des projets ;
 - la suppression de projets ;
 - la persistance des données relatives aux projets.
 
@@ -144,6 +145,8 @@ Il peut notamment :
 - consulter les projets administrables ;
 - ajouter un projet ;
 - modifier les informations d'un projet ;
+- publier un projet ;
+- dépublier un projet sans le supprimer ;
 - supprimer un projet ;
 - gérer les informations nécessaires à sa présentation publique ;
 - se déconnecter de l'espace d'administration.
@@ -155,7 +158,7 @@ Il peut notamment :
 | Visiteur | Découvrir le profil, les compétences et les projets. | Non |
 | Recruteur / Responsable technique | Évaluer les compétences, réalisations et méthodes de travail. | Non |
 | Client potentiel | Évaluer les réalisations avant une éventuelle prise de contact. | Non |
-| Administrateur | Gérer les projets publiés dans le portfolio. | Oui |
+| Administrateur | Gérer les projets et leur publication dans le portfolio. | Oui |
 
 ---
 
@@ -181,7 +184,7 @@ La page d'accueil privilégie une présentation visuelle du profil. Les projets 
 
 ### 3.2 Consultation des projets
 
-Une page dédiée permet au visiteur de consulter l'ensemble des projets présentés dans le portfolio.
+Une page dédiée permet au visiteur de consulter l'ensemble des projets publiés dans le portfolio.
 
 Les projets sont affichés sous forme de cartes synthétiques.
 
@@ -344,6 +347,8 @@ Il doit pouvoir :
 - consulter les projets existants ;
 - ajouter un nouveau projet ;
 - modifier un projet ;
+- publier un projet ;
+- dépublier un projet sans le supprimer ;
 - supprimer un projet ;
 - gérer les informations nécessaires à sa présentation.
 
@@ -392,7 +397,7 @@ Les parcours doivent rester simples et limiter le nombre d'actions nécessaires 
 
 **Acteur principal :** Visiteur
 
-**Précondition :** Le projet sélectionné existe et est accessible publiquement.
+**Précondition :** Le projet sélectionné existe et possède le statut publié.
 
 **Scénario nominal :**
 
@@ -513,10 +518,10 @@ Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une no
 4. L'administrateur renseigne les informations du projet.
 5. Il valide la création.
 6. L'application vérifie les données saisies.
-7. Si les données sont valides, le projet est enregistré.
+7. Si les données sont valides, le projet est enregistré à l'état brouillon.
 8. L'application confirme la création du projet.
 
-**Résultat attendu :** le nouveau projet est enregistré et peut être présenté dans le portfolio.
+**Résultat attendu :** le nouveau projet est enregistré à l'état brouillon et reste inaccessible aux visiteurs jusqu'à sa publication.
 
 
 
@@ -565,9 +570,9 @@ Le visiteur peut modifier ou supprimer les termes saisis afin d'effectuer une no
 **Parcours :**
 
 1. L'administrateur authentifié accède à l'espace d'administration.
-2. L'application affiche la liste des projets existants.
+2. L'application affiche la liste des projets existants, accompagnés de leur statut de publication.
 3. L'administrateur peut sélectionner un projet.
-4. Les actions de modification et de suppression sont accessibles pour les projets concernés.
+4. Les actions de modification, de suppression, de publication ou de dépublication sont accessibles selon l'état du projet.
 5. Une action permettant d'ajouter un nouveau projet est également disponible.
 
 **Résultat attendu :** l'administrateur dispose d'une vue lui permettant de gérer les projets existants et d'en créer de nouveaux.
@@ -699,7 +704,7 @@ afin d'observer concrètement le résultat obtenu.
 je veux pouvoir accéder au dépôt public d'un projet lorsqu'il est disponible,  
 afin de consulter les ressources techniques rendues publiques.
 
-#### US-010 — Identifier un projet non public
+#### US-010 — Identifier un dépôt non public
 
 **En tant que visiteur**,  
 je veux être informé lorsqu'un dépôt ou le code d'un projet n'est pas public,  
@@ -855,7 +860,7 @@ La page d'accueil ne présente pas directement une sélection de projets.
 
 #### SF-002 — Affichage des projets
 
-L'application doit permettre d'afficher les projets disponibles sous une forme synthétique.
+L'application doit permettre d'afficher uniquement les projets publiés sous une forme synthétique.
 
 Chaque projet présenté doit permettre au minimum d'identifier :
 
@@ -874,7 +879,7 @@ La sélection d'un projet doit permettre d'accéder à sa consultation détaill�
 
 #### SF-003 — Consultation détaillée d'un projet
 
-L'application doit permettre de consulter les informations détaillées d'un projet sélectionné.
+L'application doit permettre au visiteur de consulter les informations détaillées d'un projet publié.
 
 La vue détaillée doit permettre de présenter :
 
@@ -1126,7 +1131,7 @@ Les fonctionnalités d'administration ne doivent pas être accessibles à un uti
 | Objectif | Permettre à l'administrateur de gérer les projets. |
 | Acteur | Administrateur |
 | Priorité | Haute |
-| User Stories | US-016, US-020 |
+| User Stories | US-016, US-020, US-022 |
 
 Après authentification, l'administrateur doit pouvoir accéder à un espace dédié à la gestion des projets.
 
@@ -1134,7 +1139,8 @@ Cet espace doit permettre au minimum :
 
 - de consulter les projets existants ;
 - d'ajouter un projet ;
-- de sélectionner un projet à modifier ;
+- de publier un projet ;
+- de dépublier un projet ;
 - de sélectionner un projet à supprimer ;
 - de se déconnecter.
 
@@ -1212,7 +1218,7 @@ L'espace d'administration doit afficher les projets existants.
 
 Chaque projet doit pouvoir être identifié suffisamment pour permettre à l'administrateur de sélectionner les actions de gestion correspondantes.
 
-L'administrateur doit pouvoir accéder aux actions de modification et de suppression depuis cette interface.
+L'administrateur doit pouvoir accéder aux actions de modification, de suppression, de publication et de dépublication depuis cette interface.
 
 ---
 
@@ -1380,7 +1386,7 @@ Le choix explicite du visiteur doit être privilégié lors des visites suivante
 
 #### RM-014 — Accès public
 
-Les contenus prévus dans la V1 du portfolio sont accessibles sans création de compte ni authentification.
+Les contenus et fonctionnalités publics du portfolio sont accessibles sans création de compte ni authentification. Seuls les projets publiés sont accessibles aux visiteurs.
 
 ---
 
@@ -1406,7 +1412,7 @@ Une adaptation de l'interface ne doit pas entraîner la suppression fonctionnell
 
 Les fonctionnalités d'administration sont réservées à un administrateur authentifié.
 
-Un utilisateur non authentifié ne doit pas pouvoir créer, modifier ou supprimer un projet.
+Un utilisateur non authentifié ou non autorisé ne doit pas pouvoir créer, modifier, publier, dépublier ou supprimer un projet.
 
 ---
 
